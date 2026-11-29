@@ -116,8 +116,21 @@ async function openPptxViewer(file) {
     let baseW = Math.min(maxW, 1280);
     let baseH = baseW * 9 / 16;
     if (baseH > maxH) { baseH = maxH; baseW = baseH * 16 / 9; }
-    canvas.style.width = Math.round(baseW * z) + 'px';
-    canvas.style.height = Math.round(baseH * z) + 'px';
+    const cw = Math.round(baseW * z), ch = Math.round(baseH * z);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+    // Aniq (xira emas) chizish: ichki piksel = ekran pikseli (DPR bilan)
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    let bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
+    const cap = 3200; if (bw > cap) { bh = Math.round(bh * cap / bw); bw = cap; }
+    const changed = (canvas.width !== bw || canvas.height !== bh);
+    if (changed) { canvas.width = bw; canvas.height = bh; }
+    if (changed && pptxViewerInstance && pptxTotalSlides) {
+      clearTimeout(window._pptxRT);
+      window._pptxRT = setTimeout(() => {
+        try { pptxViewerInstance && pptxViewerInstance.render(canvas, { slideIndex: pptxCurrentIndex, quality: 'high' }); } catch (e) {}
+      }, 120);
+    }
     if (zoomLabel) zoomLabel.textContent = Math.round(z * 100) + '%';
   }
 
@@ -150,10 +163,9 @@ async function openPptxViewer(file) {
       type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
     });
 
-    canvas.width = 1280;
-    canvas.height = 720;
     window._pptxZoom = 1;
     applyZoom();
+    window.addEventListener('resize', applyZoom);
 
     pptxViewerInstance = new PptxViewJS.PPTXViewer({
       canvas: canvas,
