@@ -83,6 +83,26 @@
     </div>
   </div>
 
+  <div class="card inputCard" id="aiCard">
+    <h2>AI uchun prompt tayyorlash</h2>
+    <p class="hint" style="margin-top:0">Mavzuni yozing, tayyor promptni ChatGPT, Gemini yoki Claude'ga qo'ying. AI bergan ro'yxatni pastdagi 1-qadam maydoniga joylang.</p>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="aiTopic" placeholder="Mavzu: masalan, Amir Temur davri" style="flex:2;min-width:200px">
+      <input type="text" id="aiClass" placeholder="Sinf: masalan, 7-sinf" style="flex:1;min-width:110px">
+    </div>
+    <div class="row">
+      <select id="aiCount" style="width:auto"><option>8</option><option selected>12</option><option>15</option><option>20</option></select>
+      <span style="font-size:14px">ta so'z</span>
+      <select id="aiLevel" style="width:auto"><option value="oson">Oson</option><option value="o'rta" selected>O'rta</option><option value="qiyin">Qiyin</option></select>
+      <select id="aiLang" style="width:auto"><option value="lotin" selected>Lotin yozuvi</option><option value="kirill">Kirill yozuvi</option></select>
+    </div>
+    <div class="row">
+      <button class="pri" id="aiMake">Prompt yaratish</button>
+      <button id="aiCopy" class="hide">Nusxalash</button>
+    </div>
+    <textarea id="aiOut" class="hide" readonly style="min-height:210px;margin-top:10px;font-size:13px"></textarea>
+  </div>
+
   <div class="card inputCard" id="inputCard">
     <h2>1. Savol va javoblar</h2>
     <textarea id="src" spellcheck="false" placeholder="Har qatorga bittadan yozing:&#10;javob - savol&#10;&#10;Masalan:&#10;Samarqand - Amir Temur poytaxti bo'lgan shahar&#10;Registon - Samarqanddagi mashhur maydon"></textarea>
@@ -452,11 +472,34 @@
     $('title').value='Amir Temur davri';
   };
 
+
+  // ---------- AI uchun prompt ----------
+  function makePrompt(){
+    var topic=$('aiTopic').value.trim()||'(mavzuni shu yerga yozing)';
+    var cls=$('aiClass').value.trim(), n=$('aiCount').value, lvl=$('aiLevel').value, kir=$('aiLang').value==='kirill';
+    return 'Menga "'+topic+'" mavzusida'+(cls?' '+cls+' o\'quvchilari uchun':'')+' krossvord uchun '+n+' ta savol-javob tuz. Qiyinlik darajasi: '+lvl+'.\n\n'+
+    'QOIDALAR (qat\'iy rioya qil):\n'+
+    '1. Har bir qatorga bitta savol-javob, aynan shu formatda: javob - savol\n'+
+    '2. JAVOB faqat bitta so\'z bo\'lsin (bo\'shliq, defis va raqamsiz), 3 dan 12 harfgacha.\n'+
+    '3. Javoblar bir-birini takrorlamasin; turli harflarga boy, o\'zaro kesishadigan so\'zlarni tanla (A, I, R, N, O, T, S kabi harflar ko\'p bo\'lsin).\n'+
+    '4. SAVOL qisqa va aniq bo\'lsin (bitta gap), javobning o\'zini savolda ishlatma.\n'+
+    '5. Faqat ishonchli, tekshirilgan faktlarni yoz. Aniq bilmagan ma\'lumotni kiritma.\n'+
+    '6. '+(kir?'Hammasini o\'zbek tilida, kirill yozuvida yoz.':'Hammasini o\'zbek tilida, lotin yozuvida yoz. O\' va G\' harflarini oddiy tutuq belgisi (\') bilan yoz.')+'\n'+
+    '7. Javobda faqat ro\'yxatning o\'zi bo\'lsin: raqamlash, sarlavha, izoh, markdown, jadval va qo\'shimcha matn yozma.\n\n'+
+    'Namuna ko\'rinish:\nSamarqand - Amir Temur davlatining poytaxti\nRegiston - Samarqanddagi uch madrasali mashhur maydon';
+  }
+  $('aiMake').onclick=function(){ var o=$('aiOut'); o.value=makePrompt(); o.classList.remove('hide'); $('aiCopy').classList.remove('hide'); };
+  $('aiCopy').onclick=function(){
+    var o=$('aiOut'); o.focus(); o.select();
+    var done=function(){ toast('Prompt nusxalandi. AI ga qo\'ying'); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(o.value).then(done,function(){ try{document.execCommand('copy'); done();}catch(_){} });
+    else { try{document.execCommand('copy'); done();}catch(_){} }
+  };
   // Boshlash
   var shared=fromHash();
   if(shared){
     // o'quvchi rejimi: faqat yechish
-    $('inputCard').classList.add('hide'); $('teacherRow').classList.add('hide'); $('shareHint').classList.add('hide');
+    $('inputCard').classList.add('hide'); $('aiCard').classList.add('hide'); $('teacherRow').classList.add('hide'); $('shareHint').classList.add('hide');
     document.querySelector('.back').href='krossvord.html';
     document.querySelector('.back').textContent='← Yangi krossvord';
     setup(shared);
