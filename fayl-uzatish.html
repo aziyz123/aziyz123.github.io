@@ -85,6 +85,16 @@
     background:#111;
     box-shadow:0 4px 24px rgba(0,0,0,0.5);
   }
+  #pptxViewer .pv-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:#0a0a0c; color:#fff; flex:none; }
+  #pptxViewer .pv-bar .title{ font-size:13px; font-weight:600; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #pptxViewer .pv-bar button{ background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; padding:8px 14px; border-radius:10px; font-size:14px; cursor:pointer; min-height:40px; }
+  #pptxViewer .pv-act{ display:flex; gap:8px; flex:none; }
+  #pptxViewer .pv-nav, #pptxViewer .pv-zoom{ display:flex; align-items:center; gap:10px; }
+  #pptxViewer .pv-big{ min-width:56px; font-size:20px; }
+  #pptxViewer #pptxSlideCounter{ font-size:14px; min-width:56px; text-align:center; }
+  #pptxViewer #pptxZoomLabel{ font-size:12px; min-width:38px; text-align:center; opacity:.85; }
+  #pptxViewer .viewer-body{ min-height:0; }
+  @media (max-width:560px){ #pptxViewer .pv-bot{ flex-direction:column-reverse; gap:6px; padding-bottom:max(10px, env(safe-area-inset-bottom)); } #pptxViewer .pv-nav{ width:100%; justify-content:space-between; } #pptxViewer .pv-big{ flex:1; min-height:46px; } }
   .mode-tabs{ display:flex; gap:8px; margin-top:24px; }
   .mode-tab{ flex:1; padding:12px; text-align:center; border-radius:10px; border:1px solid rgba(20,33,58,0.1); background: rgba(0,0,0,0.2); font-family:'Archivo', sans-serif; font-weight:700; font-size:13px; color: rgba(20,33,58,0.6); cursor:pointer; }
   .mode-tab.active{ background: linear-gradient(135deg, rgba(201,164,92,0.25), rgba(169,129,63,0.15)); border-color: rgba(201,164,92,0.5); color: var(--gold-2); }
@@ -216,15 +226,9 @@
   <div class="viewer-body" style="padding:0;"><iframe id="pdfViewerFrame" src=""></iframe></div>
 </div>
 <div class="viewer-overlay" id="pptxViewer">
-  <div class="viewer-toolbar">
+  <div class="pv-bar pv-top">
     <span class="title" id="pptxViewerTitle">PowerPoint</span>
-    <div class="nav-btns">
-      <span id="pptxSlideCounter" style="font-size:13px; opacity:0.85; min-width:60px; text-align:center;"></span>
-      <button id="pptxPrevBtn" title="Oldingi slayd">←</button>
-      <button id="pptxNextBtn" title="Keyingi slayd">→</button>
-      <button id="pptxZoomOut" title="Kichiklashtirish">−</button>
-      <span id="pptxZoomLabel" style="font-size:12px; min-width:40px; text-align:center; opacity:0.9;">100%</span>
-      <button id="pptxZoomIn" title="Kattalashtirish">+</button>
+    <div class="pv-act">
       <button id="pptxDownloadBtn">Yuklab olish</button>
       <button id="pptxCloseBtn">Yopish</button>
     </div>
@@ -233,9 +237,21 @@
     <div id="pptxLoading" style="color:#aaa; font-size:16px; display:none;">Slaydlar yuklanmoqda...</div>
     <canvas id="pptxCanvas"></canvas>
   </div>
+  <div class="pv-bar pv-bot">
+    <div class="pv-zoom">
+      <button id="pptxZoomOut" title="Kichiklashtirish">−</button>
+      <span id="pptxZoomLabel">100%</span>
+      <button id="pptxZoomIn" title="Kattalashtirish">+</button>
+    </div>
+    <div class="pv-nav">
+      <button id="pptxPrevBtn" class="pv-big" title="Oldingi slayd">←</button>
+      <span id="pptxSlideCounter"></span>
+      <button id="pptxNextBtn" class="pv-big" title="Keyingi slayd">→</button>
+    </div>
+  </div>
 </div>
 <script src="fayl-core.js?v=1"></script>
-<script src="fayl-ui.js?v=8"></script>
+<script src="fayl-ui.js?v=9"></script>
 <script src="fayl-telegram.js?v=1"></script>
 <script src="quiz-prompt.js?v=1"></script>
 <script src="fayl-stash.js?v=6"></script>

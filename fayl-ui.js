@@ -111,8 +111,9 @@ async function openPptxViewer(file) {
 
   function applyZoom() {
     const z = window._pptxZoom || 1;
-    const maxW = window.innerWidth - 16;
-    const maxH = window.innerHeight - 16;
+    const vb = canvas.parentElement;
+    const maxW = (vb && vb.clientWidth ? vb.clientWidth : window.innerWidth) - 8;
+    const maxH = (vb && vb.clientHeight ? vb.clientHeight : window.innerHeight - 120) - 8;
     let baseW = Math.min(maxW, 1280);
     let baseH = baseW * 9 / 16;
     if (baseH > maxH) { baseH = maxH; baseW = baseH * 16 / 9; }
