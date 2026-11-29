@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oquv-vositalari-v32';
+const CACHE_NAME = 'oquv-vositalari-v33';
 
 // Sayt fayllari (oflayn ochilishi uchun oldindan saqlanadi).
 const LOCAL_ASSETS = [
@@ -69,6 +69,12 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Shaxsiy panel: har doim yangisi (tarmoqdan), offline bo'lsa keshdan.
+  if (url.origin === self.location.origin && (url.pathname === '/shaxsiy.html' || url.pathname.indexOf('/shaxsiy/') === 0)) {
+    event.respondWith(fetch(req).catch(() => caches.match(req, { ignoreSearch: true })));
+    return;
+  }
 
   // Kutubxona va shriftlar: avval keshdan, bo'lmasa tarmoqdan (va keshga saqlaydi).
   if (url.origin !== self.location.origin) {

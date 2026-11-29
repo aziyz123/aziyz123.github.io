@@ -1082,6 +1082,7 @@ function runStudentView(roomCode){
   document.addEventListener('click', () => { if(testActive && !document.fullscreenElement) enterFullscreen(); });
 }
 </script>
+<script>(function(){ try{ var t = localStorage.getItem('imPrefill'); if(!t) return; localStorage.removeItem('imPrefill'); var go = function(){ var e = document.getElementById('examText'); if(e){ e.value = t; e.dispatchEvent(new Event('input', { bubbles: true })); } }; if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }catch(_){} })();</script>
 <script src="theme.js"></script>
 </body>
 </html>

@@ -1302,6 +1302,7 @@ function runConfetti(){
   tick();
 }
 </script>
+<script>(function(){ try{ var t = localStorage.getItem('bkPrefill'); if(!t) return; localStorage.removeItem('bkPrefill'); var go = function(){ var e = document.getElementById('qaText'); if(e){ e.value = t; e.dispatchEvent(new Event('input', { bubbles: true })); } }; if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }catch(_){} })();</script>
 <script src="bilim-remote.js?v=1"></script>
 <script src="theme.js"></script>
 </body>

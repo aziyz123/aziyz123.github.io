@@ -1,0 +1,5 @@
+[
+  {"id":"namuna","type":"slayd","title":"Namuna: Amir Temur davlati (animatsiyali)","date":"2026-11-29","file":"shaxsiy/slaydlar/namuna.html"},
+  {"id":"namuna","type":"test","title":"Namuna: 2 ta savol (Bilim Kechasi)","date":"2026-11-29","file":"shaxsiy/testlar/namuna.txt","count":2},
+  {"id":"namuna","type":"imtihon","title":"Namuna: 2 ta savol (Imtihon)","date":"2026-11-29","file":"shaxsiy/testlar/namuna.txt","count":2}
+]
