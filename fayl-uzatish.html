@@ -167,6 +167,14 @@
         <button class="secondary" id="stashQuizSave">Savollarni xonaga saqlash</button>
         <div class="status-line" id="stashQuizStatus"></div>
       </details>
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer;color:var(--gold-2);font-weight:700;font-size:14px;">🧩 Krossvord ham qo'shish</summary>
+        <div id="cpHost"></div>
+        <input type="text" id="stashCwName" placeholder="Nomi (masalan: Amir Temur davri)" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid rgba(20,33,58,0.15);background:rgba(0,0,0,0.3);color:var(--paper);font-size:14px;">
+        <textarea id="stashCwText" placeholder="Har qatorga bittadan: javob - savol&#10;&#10;Samarqand - Amir Temur davlatining poytaxti&#10;Registon - Samarqanddagi uch madrasali maydon" style="width:100%;margin-top:10px;min-height:140px;padding:12px;border-radius:10px;border:1px solid rgba(20,33,58,0.15);background:rgba(0,0,0,0.3);color:var(--paper);font-size:14px;font-family:inherit;"></textarea>
+        <button class="secondary" id="stashCwSave">Krossvordni xonaga saqlash</button>
+        <div class="status-line" id="stashCwStatus"></div>
+      </details>
       <div class="progress-bar-bg" id="stashUpBg"><div class="progress-bar-fill" id="stashUpFill"></div></div>
       <div class="status-line" id="stashUpStatus"></div>
       <div id="stashCodeBox" style="display:none;margin-top:16px;">
@@ -177,6 +185,7 @@
         <button class="secondary" id="stashUpDelBtn" style="border-color:rgba(214,69,69,0.5);color:#ff9d9d;">🗑 Xonani butunlay o'chirish</button>
         <div id="stashUpList" style="margin-top:12px;"></div>
         <div id="stashUpQuizList"></div>
+        <div id="stashUpCwList"></div>
       </div>
     </div>
     <div class="card">
@@ -186,6 +195,7 @@
       <div class="status-line" id="stashGetStatus"></div>
       <div id="stashGetList" style="margin-top:12px;"></div>
       <div id="stashGetQuizList"></div>
+      <div id="stashGetCwList"></div>
       <div id="stashDelBox" style="display:none;margin-top:12px;">
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;"><input type="checkbox" id="stashAutoDel" checked style="margin-top:3px;"> <span>Yuklab olgach, fayl bazadan o'chirilsin (joy bo'shaydi)</span></label>
         <button class="secondary" id="stashGetDelBtn" style="border-color:rgba(214,69,69,0.5);color:#ff9d9d;">🗑 Ishlatib bo'ldim — xonani o'chirish</button>
@@ -254,7 +264,8 @@
 <script src="fayl-ui.js?v=9"></script>
 <script src="fayl-telegram.js?v=1"></script>
 <script src="quiz-prompt.js?v=1"></script>
-<script src="fayl-stash.js?v=6"></script>
+<script src="krossvord-prompt.js?v=1"></script>
+<script src="fayl-stash.js?v=7"></script>
 <script src="theme.js"></script>
 </body>
 </html>

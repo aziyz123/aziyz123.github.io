@@ -152,6 +152,10 @@
 <input id="kb" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Harf kiritish">
 <div class="toast" id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+<script src="fayl-stash-api.js?v=4"></script>
+<script src="krossvord-prompt.js?v=1"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -475,18 +479,7 @@
 
   // ---------- AI uchun prompt ----------
   function makePrompt(){
-    var topic=$('aiTopic').value.trim()||'(mavzuni shu yerga yozing)';
-    var cls=$('aiClass').value.trim(), n=$('aiCount').value, lvl=$('aiLevel').value, kir=$('aiLang').value==='kirill';
-    return 'Menga "'+topic+'" mavzusida'+(cls?' '+cls+' o\'quvchilari uchun':'')+' krossvord uchun '+n+' ta savol-javob tuz. Qiyinlik darajasi: '+lvl+'.\n\n'+
-    'QOIDALAR (qat\'iy rioya qil):\n'+
-    '1. Har bir qatorga bitta savol-javob, aynan shu formatda: javob - savol\n'+
-    '2. JAVOB faqat bitta so\'z bo\'lsin (bo\'shliq, defis va raqamsiz), 3 dan 12 harfgacha.\n'+
-    '3. Javoblar bir-birini takrorlamasin; turli harflarga boy, o\'zaro kesishadigan so\'zlarni tanla (A, I, R, N, O, T, S kabi harflar ko\'p bo\'lsin).\n'+
-    '4. SAVOL qisqa va aniq bo\'lsin (bitta gap), javobning o\'zini savolda ishlatma.\n'+
-    '5. Faqat ishonchli, tekshirilgan faktlarni yoz. Aniq bilmagan ma\'lumotni kiritma.\n'+
-    '6. '+(kir?'Hammasini o\'zbek tilida, kirill yozuvida yoz.':'Hammasini o\'zbek tilida, lotin yozuvida yoz. O\' va G\' harflarini oddiy tutuq belgisi (\') bilan yoz.')+'\n'+
-    '7. Javobda faqat ro\'yxatning o\'zi bo\'lsin: raqamlash, sarlavha, izoh, markdown, jadval va qo\'shimcha matn yozma.\n\n'+
-    'Namuna ko\'rinish:\nSamarqand - Amir Temur davlatining poytaxti\nRegiston - Samarqanddagi uch madrasali mashhur maydon';
+    return CrossPrompt.build({topic:$('aiTopic').value, cls:$('aiClass').value, count:$('aiCount').value, level:$('aiLevel').value, kir:$('aiLang').value==='kirill'});
   }
   $('aiMake').onclick=function(){ var o=$('aiOut'); o.value=makePrompt(); o.classList.remove('hide'); $('aiCopy').classList.remove('hide'); };
   $('aiCopy').onclick=function(){
@@ -508,6 +501,22 @@
   } else {
     try{ var sv=localStorage.getItem('krossSrc'); if(sv) $('src').value=sv; }catch(_){}
   }
+  // Fayl uzatish xonasidan ochish: krossvord.html?stash=KOD&cw=ID
+  (function(){
+    var sp=new URLSearchParams(location.search), sc=sp.get('stash');
+    if(shared || !sc || !/^\d{6}$/.test(sc)) return;
+    $('msg').innerHTML='<div class="warn">Xonadan olinmoqda...</div>';
+    window.addEventListener('load', function(){
+      if(!window.FaylStashAPI || !window.firebase){ $('msg').innerHTML='<div class="warn">Internet aloqasi yo\'q (Firebase yuklanmadi).</div>'; return; }
+      FaylStashAPI.getCrosswords(sc, sp.get('cw')||undefined).then(function(r){
+        if(!r.crosswords.length){ $('msg').innerHTML='<div class="warn">Bu xonada krossvord yo\'q.</div>'; return; }
+        var c=r.crosswords[0];
+        $('src').value=c.text; $('title').value=c.name||'';
+        generate();
+        $('aiCard').classList.add('hide');
+      }).catch(function(e){ $('msg').innerHTML='<div class="warn">✗ '+esc(e.message)+'</div>'; });
+    });
+  })();
   window.addEventListener('resize', function(){ if(S && !$('result').classList.contains('hide')) render(); });
   window.__kv={build:build, parse:parse};
 })();

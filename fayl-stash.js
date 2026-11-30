@@ -77,6 +77,7 @@
     renderExpiry();
     watchFiles(code, $('stashUpList'), true);
     watchQuizzes(code, $('stashUpQuizList'), true);
+    watchCrosswords(code, $('stashUpCwList'), true);
     return code;
   }
 
@@ -227,6 +228,36 @@
     });
   }
 
+  function watchCrosswords(code, listEl, canDelete) {
+    var key = listEl.id + '_k';
+    if (watched[key]) { try { watched[key].off(); } catch (e) {} }
+    var ref = dbr().ref('rooms/' + code + '/stash/crosswords');
+    watched[key] = ref;
+    ref.on('value', function (s) {
+      var v = s.val() || {};
+      listEl.innerHTML = '';
+      Object.keys(v).sort(function (a, b) { return (v[a].at || 0) - (v[b].at || 0); }).forEach(function (cid) {
+        var m = v[cid];
+        var row = document.createElement('div'); row.className = 'stash-row';
+        var label = document.createElement('span'); label.className = 'stash-name';
+        label.textContent = '🧩 ' + (m.name || 'Krossvord') + ' (' + (m.count || '?') + ' ta so\'z)';
+        row.appendChild(label);
+        if (canDelete) {
+          var del = document.createElement('button'); del.className = 'secondary stash-btn'; del.textContent = "O'chirish";
+          del.onclick = function () { dbr().ref('rooms/' + code + '/stash/crosswords/' + cid).remove(); };
+          row.appendChild(del);
+        } else {
+          var go = document.createElement('a'); go.className = 'primary stash-btn';
+          go.style.cssText = 'text-decoration:none;display:inline-block;text-align:center;border-radius:10px;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:var(--stage);font-weight:800;';
+          go.textContent = 'Krossvordni ochish';
+          go.href = 'krossvord.html?stash=' + code + '&cw=' + cid;
+          row.appendChild(go);
+        }
+        listEl.appendChild(row);
+      });
+    });
+  }
+
   var cache = {};
   function fetchFile(code, fid, m, row, btn) {
     var key = code + '/' + fid;
@@ -272,10 +303,10 @@
   function deleteOneFile(code, fid) {
     dbr().ref('rooms/' + code + '/stash/data/' + fid).remove().catch(function () {});
     dbr().ref('rooms/' + code + '/stash/files/' + fid).remove().then(function () {
-      return Promise.all([dbr().ref('rooms/' + code + '/stash/files').once('value'), dbr().ref('rooms/' + code + '/stash/quizzes').once('value')]);
+      return Promise.all([dbr().ref('rooms/' + code + '/stash/files').once('value'), dbr().ref('rooms/' + code + '/stash/quizzes').once('value'), dbr().ref('rooms/' + code + '/stash/crosswords').once('value')]);
     }).then(function (r) {
-      var f = r[0].val(), q = r[1].val();
-      if ((!f || !Object.keys(f).length) && (!q || !Object.keys(q).length)) { removeStash(code); setStatus($('stashGetStatus'), "✅ Fayl olindi va bazadan o'chirildi. Xona bo'shadi, u ham o'chirildi.", 'ok'); }
+      var f = r[0].val(), q = r[1].val(), k = r[2].val();
+      if ((!f || !Object.keys(f).length) && (!q || !Object.keys(q).length) && (!k || !Object.keys(k).length)) { removeStash(code); setStatus($('stashGetStatus'), "✅ Fayl olindi va bazadan o'chirildi. Xona bo'shadi, u ham o'chirildi.", 'ok'); }
     }).catch(function () {});
   }
   async function deleteRoom(code, statusEl, listEl) {
@@ -287,6 +318,7 @@
       if (watched[listEl.id]) { try { watched[listEl.id].off(); } catch (e) {} }
       listEl.innerHTML = '';
       var ql = $(listEl.id === 'stashUpList' ? 'stashUpQuizList' : 'stashGetQuizList'); if (ql) ql.innerHTML = '';
+      var kl = $(listEl.id === 'stashUpList' ? 'stashUpCwList' : 'stashGetCwList'); if (kl) kl.innerHTML = '';
       setStatus(statusEl, "✅ Xona va fayllar bazadan o'chirildi.", 'ok');
       return true;
     } catch (e) { setStatus(statusEl, '✗ ' + errText(e), 'err'); }
@@ -311,6 +343,7 @@
       $('stashDelBox').style.display = 'block';
       watchFiles(code, $('stashGetList'), false);
       watchQuizzes(code, $('stashGetQuizList'), false);
+      watchCrosswords(code, $('stashGetCwList'), false);
     } catch (e) { setStatus(st, '✗ ' + errText(e), 'err'); }
   }
 
@@ -348,6 +381,7 @@
   function init() {
     if (!$('stashPanel')) return;
     if (window.QuizPrompt) QuizPrompt.mount($('qpHost'));
+    if (window.CrossPrompt) CrossPrompt.mount($('cpHost'));
     $('stashDiagBtn').addEventListener('click', diagnose);
     sweep();
     $('stashFileInput').addEventListener('change', function (e) { uploadFiles(Array.prototype.slice.call(e.target.files)); });
@@ -367,6 +401,20 @@
         await dbr().ref('rooms/' + code + '/stash/quizzes/' + qid).set({ name: ($('stashQuizName').value || '').trim() || 'Bilim Kechasi savollari', text: text, count: count, at: Date.now() });
         setStatus(st, '✅ ' + count + ' ta savol saqlandi. Xona kodi: ' + code, 'ok');
         $('stashQuizText').value = ''; $('stashQuizName').value = '';
+      } catch (e) { setStatus(st, '✗ ' + errText(e), 'err'); }
+      this.disabled = false;
+    });
+    $('stashCwSave').addEventListener('click', async function () {
+      var st = $('stashCwStatus'), text = ($('stashCwText').value || '').trim();
+      if (!text) { setStatus(st, "Savol-javoblarni yozing (har qatorga: javob - savol).", 'err'); return; }
+      this.disabled = true;
+      try {
+        var code = await ensureRoom();
+        var cid = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+        var count = text.split(/\r?\n/).filter(function (l) { return l.trim(); }).length;
+        await dbr().ref('rooms/' + code + '/stash/crosswords/' + cid).set({ name: ($('stashCwName').value || '').trim() || 'Krossvord', text: text, count: count, at: Date.now() });
+        setStatus(st, '✅ ' + count + " ta so'z saqlandi. Xona kodi: " + code, 'ok');
+        $('stashCwText').value = ''; $('stashCwName').value = '';
       } catch (e) { setStatus(st, '✗ ' + errText(e), 'err'); }
       this.disabled = false;
     });
