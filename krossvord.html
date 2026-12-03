@@ -298,7 +298,7 @@
   function render(){
     var g=$('grid'); g.innerHTML='';
     var box=g.parentElement, avail=Math.max(260, (box.clientWidth||320)-10);
-    var cs=Math.max(24, Math.min(44, Math.floor(avail/S.W)));
+    var cs=Math.max(20, Math.min(44, Math.floor(avail/S.W)));
     document.documentElement.style.setProperty('--cs', cs+'px');
     g.style.gridTemplateColumns='repeat('+S.W+','+cs+'px)';
     var cw=curWord(), inW={}; if(cw) cellsOf(cw).forEach(function(k){ inW[k]=1; });
@@ -517,6 +517,11 @@
       }).catch(function(e){ $('msg').innerHTML='<div class="warn">✗ '+esc(e.message)+'</div>'; });
     });
   })();
+  // Shaxsiy paneldan: localStorage.krossPrefill
+  try{
+    var kp=localStorage.getItem('krossPrefill');
+    if(kp && !shared){ localStorage.removeItem('krossPrefill'); var o=JSON.parse(kp); $('src').value=o.text||''; $('title').value=o.title||''; setTimeout(generate,0); }
+  }catch(_){}
   window.addEventListener('resize', function(){ if(S && !$('result').classList.contains('hide')) render(); });
   window.__kv={build:build, parse:parse};
 })();

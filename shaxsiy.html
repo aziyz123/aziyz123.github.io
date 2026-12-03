@@ -28,7 +28,7 @@
 </div><div id="toast"></div>
 <script>
 (function(){
-  var TYPES = { all: 'Hammasi', slayd: 'Slaydlar', test: 'Bilim Kechasi', imtihon: 'Imtihon' }, cur = 'all', items = [];
+  var TYPES = { all: 'Hammasi', slayd: 'Slaydlar', test: 'Bilim Kechasi', imtihon: 'Imtihon', krossvord: 'Krossvord' }, cur = 'all', items = [];
   var $ = function(i){ return document.getElementById(i); };
   function esc(s){ var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
   function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(function(){ e.classList.remove('on'); }, 1800); }
@@ -38,12 +38,12 @@
     var L = items.filter(function(x){ return cur === 'all' || x.type === cur; }).sort(function(a, b){ return (b.date || '').localeCompare(a.date || ''); });
     if(!L.length){ $('list').innerHTML = '<div class="empty">Hozircha bu bo\'limda hech narsa yo\'q.</div>'; return; }
     $('list').innerHTML = L.map(function(it, idx){
-      var name = { slayd: 'Slayd', test: 'Bilim Kechasi', imtihon: 'Imtihon' }[it.type] || it.type;
+      var name = { slayd: 'Slayd', test: 'Bilim Kechasi', imtihon: 'Imtihon', krossvord: 'Krossvord' }[it.type] || it.type;
       var act = it.type === 'slayd' ? '<a class="btn" href="' + esc(it.file) + '">▶ Ochish</a><button class="btn g" data-c="' + idx + '">🔗 Havolani nusxalash</button>'
-        : '<button class="btn" data-o="' + idx + '">' + (it.type === 'test' ? '🎮 Bilim Kechasida ochish' : '📝 Imtihonda ochish') + '</button><button class="btn g" data-t="' + idx + '">📋 Matnni nusxalash</button>';
-      return '<div class="item"><span class="badge">' + name + '</span><h3>' + esc(it.title) + '</h3><div class="meta">' + esc(it.date || '') + (it.count ? ' · ' + it.count + ' ta savol' : '') + '</div><div class="row">' + act + '</div></div>';
+        : '<button class="btn" data-o="' + idx + '">' + (it.type === 'test' ? '🎮 Bilim Kechasida ochish' : it.type === 'krossvord' ? '🧩 Krossvordda ochish' : '📝 Imtihonda ochish') + '</button><button class="btn g" data-t="' + idx + '">📋 Matnni nusxalash</button>';
+      return '<div class="item"><span class="badge">' + name + '</span><h3>' + esc(it.title) + '</h3><div class="meta">' + esc(it.date || '') + (it.count ? ' · ' + it.count + (it.type === 'krossvord' ? ' ta so\'z' : ' ta savol') : '') + '</div><div class="row">' + act + '</div></div>';
     }).join('');
-    [].forEach.call(document.querySelectorAll('[data-o]'), function(b){ b.onclick = function(){ var it = L[b.dataset.o]; getText(it).then(function(t){ try{ localStorage.setItem(it.type === 'test' ? 'bkPrefill' : 'imPrefill', t); }catch(_){ toast('Saqlab bo\'lmadi'); return; } location.href = it.type === 'test' ? 'sinf-musobaqasi.html' : 'imtihon.html'; }).catch(function(e){ toast(e.message); }); }; });
+    [].forEach.call(document.querySelectorAll('[data-o]'), function(b){ b.onclick = function(){ var it = L[b.dataset.o]; getText(it).then(function(t){ try{ if(it.type === 'krossvord') localStorage.setItem('krossPrefill', JSON.stringify({ text: t, title: it.title.replace(/:.*$/, '') })); else localStorage.setItem(it.type === 'test' ? 'bkPrefill' : 'imPrefill', t); }catch(_){ toast('Saqlab bo\'lmadi'); return; } location.href = it.type === 'test' ? 'sinf-musobaqasi.html' : it.type === 'krossvord' ? 'krossvord.html' : 'imtihon.html'; }).catch(function(e){ toast(e.message); }); }; });
     [].forEach.call(document.querySelectorAll('[data-t]'), function(b){ b.onclick = function(){ getText(L[b.dataset.t]).then(function(t){ return navigator.clipboard.writeText(t); }).then(function(){ toast('Nusxalandi ✓'); }).catch(function(){ toast('Nusxalab bo\'lmadi'); }); }; });
     [].forEach.call(document.querySelectorAll('[data-c]'), function(b){ b.onclick = function(){ var u = new URL(L[b.dataset.c].file, location.href).href; navigator.clipboard.writeText(u).then(function(){ toast('Havola nusxalandi ✓'); }).catch(function(){ toast(u); }); }; });
   }
