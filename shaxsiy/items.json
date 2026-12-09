@@ -52,5 +52,36 @@
   "date": "2026-12-03",
   "file": "shaxsiy/testlar/manbalar-krossvord.txt",
   "count": 13
+ },
+ {
+  "id": "xiva",
+  "type": "slayd",
+  "title": "Xiva xonligining tashkil topishi va siyosiy holati (15 slayd)",
+  "date": "2026-12-09",
+  "file": "shaxsiy/slaydlar/xiva.html"
+ },
+ {
+  "id": "xiva",
+  "type": "test",
+  "title": "Xiva xonligi: 15 savol (Bilim Kechasi)",
+  "date": "2026-12-09",
+  "file": "shaxsiy/testlar/xiva.txt",
+  "count": 15
+ },
+ {
+  "id": "xiva",
+  "type": "imtihon",
+  "title": "Xiva xonligi: 15 savol (Imtihon)",
+  "date": "2026-12-09",
+  "file": "shaxsiy/testlar/xiva.txt",
+  "count": 15
+ },
+ {
+  "id": "xiva",
+  "type": "krossvord",
+  "title": "Xiva xonligi: krossvord (13 so'z)",
+  "date": "2026-12-09",
+  "file": "shaxsiy/testlar/xiva-krossvord.txt",
+  "count": 13
  }
 ]
