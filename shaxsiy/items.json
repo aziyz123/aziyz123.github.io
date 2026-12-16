@@ -83,5 +83,36 @@
   "date": "2026-12-09",
   "file": "shaxsiy/testlar/xiva-krossvord.txt",
   "count": 13
+ },
+ {
+  "id": "xiva-hayot",
+  "type": "slayd",
+  "title": "14-mavzu: Xiva xonligining siyosiy va ijtimoiy-iqtisodiy hayoti (15 slayd)",
+  "date": "2026-12-16",
+  "file": "shaxsiy/slaydlar/xiva-hayot.html"
+ },
+ {
+  "id": "xiva-hayot",
+  "type": "test",
+  "title": "14-mavzu: 15 savol (Bilim Kechasi)",
+  "date": "2026-12-16",
+  "file": "shaxsiy/testlar/xiva-hayot.txt",
+  "count": 15
+ },
+ {
+  "id": "xiva-hayot",
+  "type": "imtihon",
+  "title": "14-mavzu: 15 savol (Imtihon)",
+  "date": "2026-12-16",
+  "file": "shaxsiy/testlar/xiva-hayot.txt",
+  "count": 15
+ },
+ {
+  "id": "xiva-hayot",
+  "type": "krossvord",
+  "title": "14-mavzu: krossvord (13 so'z)",
+  "date": "2026-12-16",
+  "file": "shaxsiy/testlar/xiva-hayot-krossvord.txt",
+  "count": 13
  }
 ]
