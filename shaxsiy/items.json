@@ -1,118 +1,33 @@
 [
  {
-  "id": "namuna",
+  "id": "manbalar-17-19",
   "type": "slayd",
-  "title": "Namuna: Amir Temur davlati (animatsiyali)",
-  "date": "2026-11-29",
-  "file": "shaxsiy/slaydlar/namuna.html"
+  "title": "XVII–XIX asr yozma manbalari (15 slayd)",
+  "date": "2026-12-17",
+  "file": "shaxsiy/slaydlar/manbalar-17-19.html"
  },
  {
-  "id": "namuna",
+  "id": "manbalar-17-19",
   "type": "test",
-  "title": "Namuna: 2 ta savol (Bilim Kechasi)",
-  "date": "2026-11-29",
-  "file": "shaxsiy/testlar/namuna.txt",
-  "count": 2
- },
- {
-  "id": "namuna",
-  "type": "imtihon",
-  "title": "Namuna: 2 ta savol (Imtihon)",
-  "date": "2026-11-29",
-  "file": "shaxsiy/testlar/namuna.txt",
-  "count": 2
- },
- {
-  "id": "manbalar",
-  "type": "slayd",
-  "title": "XVI–XVII asr yozma manbalari (15 slayd, rasmli, animatsiyali)",
-  "date": "2026-12-03",
-  "file": "shaxsiy/slaydlar/manbalar.html"
- },
- {
-  "id": "manbalar",
-  "type": "test",
-  "title": "Yozma manbalar: 15 savol (Bilim Kechasi)",
-  "date": "2026-12-03",
-  "file": "shaxsiy/testlar/manbalar.txt",
+  "title": "XVII–XIX asr yozma manbalari: 15 savol (Bilim Kechasi)",
+  "date": "2026-12-17",
+  "file": "shaxsiy/testlar/manbalar-17-19.txt",
   "count": 15
  },
  {
-  "id": "manbalar",
+  "id": "manbalar-17-19",
   "type": "imtihon",
-  "title": "Yozma manbalar: 15 savol (Imtihon)",
-  "date": "2026-12-03",
-  "file": "shaxsiy/testlar/manbalar.txt",
+  "title": "XVII–XIX asr yozma manbalari: 15 savol (Imtihon)",
+  "date": "2026-12-17",
+  "file": "shaxsiy/testlar/manbalar-17-19.txt",
   "count": 15
  },
  {
-  "id": "manbalar",
+  "id": "manbalar-17-19",
   "type": "krossvord",
-  "title": "Yozma manbalar: krossvord (13 so'z)",
-  "date": "2026-12-03",
-  "file": "shaxsiy/testlar/manbalar-krossvord.txt",
-  "count": 13
- },
- {
-  "id": "xiva",
-  "type": "slayd",
-  "title": "Xiva xonligining tashkil topishi va siyosiy holati (15 slayd)",
-  "date": "2026-12-09",
-  "file": "shaxsiy/slaydlar/xiva.html"
- },
- {
-  "id": "xiva",
-  "type": "test",
-  "title": "Xiva xonligi: 15 savol (Bilim Kechasi)",
-  "date": "2026-12-09",
-  "file": "shaxsiy/testlar/xiva.txt",
-  "count": 15
- },
- {
-  "id": "xiva",
-  "type": "imtihon",
-  "title": "Xiva xonligi: 15 savol (Imtihon)",
-  "date": "2026-12-09",
-  "file": "shaxsiy/testlar/xiva.txt",
-  "count": 15
- },
- {
-  "id": "xiva",
-  "type": "krossvord",
-  "title": "Xiva xonligi: krossvord (13 so'z)",
-  "date": "2026-12-09",
-  "file": "shaxsiy/testlar/xiva-krossvord.txt",
-  "count": 13
- },
- {
-  "id": "xiva-hayot",
-  "type": "slayd",
-  "title": "14-mavzu: Xiva xonligining siyosiy va ijtimoiy-iqtisodiy hayoti (15 slayd)",
-  "date": "2026-12-16",
-  "file": "shaxsiy/slaydlar/xiva-hayot.html"
- },
- {
-  "id": "xiva-hayot",
-  "type": "test",
-  "title": "14-mavzu: 15 savol (Bilim Kechasi)",
-  "date": "2026-12-16",
-  "file": "shaxsiy/testlar/xiva-hayot.txt",
-  "count": 15
- },
- {
-  "id": "xiva-hayot",
-  "type": "imtihon",
-  "title": "14-mavzu: 15 savol (Imtihon)",
-  "date": "2026-12-16",
-  "file": "shaxsiy/testlar/xiva-hayot.txt",
-  "count": 15
- },
- {
-  "id": "xiva-hayot",
-  "type": "krossvord",
-  "title": "14-mavzu: krossvord (13 so'z)",
-  "date": "2026-12-16",
-  "file": "shaxsiy/testlar/xiva-hayot-krossvord.txt",
+  "title": "XVII–XIX asr yozma manbalari: krossvord (13 so'z)",
+  "date": "2026-12-17",
+  "file": "shaxsiy/testlar/manbalar-17-19-krossvord.txt",
   "count": 13
  }
 ]

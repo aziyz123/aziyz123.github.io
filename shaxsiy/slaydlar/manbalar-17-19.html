@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14213A">
+<title>XVII–XIX asr yozma manbalar</title><link rel="stylesheet" href="../deck.css">
+<style>
+.s{ overflow-y:auto; justify-content:safe center; padding-top:max(3.5vh,18px); padding-bottom:max(64px,6vh); }
+.s .src{ position:static; margin-top:14px; left:auto; right:auto; bottom:auto; }
+.s .sm,.s .sm li{ font-size:clamp(14px,1.95vw,21px); line-height:1.5; }
+.split{ display:grid; grid-template-columns:1.25fr .85fr; gap:clamp(16px,3vw,40px); align-items:center; }
+@media (max-width:760px){ .split{ grid-template-columns:1fr; } .split .art{ max-width:240px; margin:0 auto; order:-1; } .s{ padding-bottom:84px; } }
+.art{ filter:drop-shadow(0 14px 30px rgba(0,0,0,.45)); }
+.pg{ background:linear-gradient(#F4EAD0,#EADCB8); color:#3a2c14; border:1px solid #B8903E; border-radius:14px; padding:14px 18px; box-shadow:0 8px 22px rgba(0,0,0,.35); }
+.pg b{ color:#7B1E2B; }
+.fact{ display:flex; gap:12px; align-items:flex-start; background:rgba(255,255,255,.06); border:1px solid rgba(227,199,126,.25); border-radius:14px; padding:8px 13px; margin:6px 0; }
+.fact i{ flex:none; min-width:26px; height:26px; padding:0 7px; border-radius:13px; background:var(--brass-l); color:#14213A; font:700 13px Inter; display:flex; align-items:center; justify-content:center; font-style:normal; margin-top:1px; }
+.fact span{ font-size:clamp(14px,1.95vw,20px); line-height:1.45; color:#E6EAF3; }
+.fact span b{ color:var(--brass-l); }
+.rail{ position:relative; margin-left:8px; padding-left:26px; }
+.rail:before{ content:""; position:absolute; left:6px; top:6px; bottom:6px; width:3px; background:linear-gradient(var(--brass-l),var(--brass)); transform-origin:top; transform:scaleY(0); }
+.s.on .rail:before{ animation:grow 1.4s .2s ease forwards; } @keyframes grow{ to{ transform:scaleY(1); } }
+.rail .it{ position:relative; margin:9px 0; }
+.rail .it:before{ content:""; position:absolute; left:-27px; top:.6em; width:13px; height:13px; border-radius:50%; background:var(--brass-l); border:3px solid #14213A; box-shadow:0 0 0 2px var(--brass); }
+.rail .yr{ display:inline-block; font:700 clamp(14px,1.9vw,19px) Georgia,serif; color:var(--brass-l); min-width:5.4em; }
+.rail .tx{ font-size:clamp(14px,1.95vw,20px); color:#E6EAF3; }
+.rail .tx small{ color:#9AA6BC; display:block; font-size:.82em; }
+.s.on .draw{ animation:draw 2.4s .6s ease forwards; } @keyframes draw{ to{ stroke-dashoffset:0; } }
+.s.on .pulse{ animation:pulse 2.2s ease-in-out infinite; } @keyframes pulse{ 50%{ transform:scale(1.05); } }
+.num{ font:800 clamp(34px,6vw,70px)/1 Georgia,serif; color:var(--brass-l); margin-right:14px; }
+.rep{ display:flex; align-items:center; margin:10px 0; }
+.rep.dim{ opacity:.45; }
+.q{ display:flex; gap:12px; margin:8px 0; } .q i{ flex:none; width:30px; height:30px; border-radius:50%; background:var(--brass-l); color:#14213A; font:700 14px Inter; display:flex; align-items:center; justify-content:center; font-style:normal; }
+.q span{ font-size:clamp(15px,2.1vw,22px); line-height:1.45; color:#E6EAF3; }
+.mini{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+.mini .card{ padding:12px 14px; } .mini .card b{ font-size:15px; } .mini .card span{ font-size:clamp(13px,1.7vw,17px); color:#D7DCE8; line-height:1.4; display:block; }
+.spacer-h2{ margin-bottom:.3em !important; }
+</style><style>
+.hier{ display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+.hier .box{ border:1px solid rgba(227,199,126,.5); background:linear-gradient(#1c2c4d,#15233f); border-radius:12px; padding:9px 14px; text-align:center; font-size:clamp(14px,1.9vw,19px); color:#EEF1F8; }
+.hier .box b{ color:var(--brass-l); display:block; font-size:1.05em; }
+.hier .box small{ color:#9AA6BC; display:block; font-size:.8em; }
+.hier .ar{ text-align:center; color:var(--brass-l); line-height:1; font-size:18px; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.chip{ border:1px solid rgba(227,199,126,.4); border-radius:999px; padding:6px 12px; font-size:clamp(12px,1.6vw,15px); color:#E6EAF3; background:rgba(255,255,255,.05); }
+.two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:760px){ .two{ grid-template-columns:1fr; } }
+.col h3{ margin:0 0 6px; font:700 clamp(15px,2vw,20px) Georgia,serif; color:var(--brass-l); }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ros" viewBox="-50 -50 100 100"><g fill="none" stroke="currentColor" stroke-width="1.6">
+<rect x="-30" y="-30" width="60" height="60"/><rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/>
+<circle r="19"/><circle r="8" fill="currentColor" fill-opacity=".25"/>
+<g stroke-width="1.2"><ellipse rx="4" ry="11" cy="-27" /><ellipse rx="4" ry="11" cy="-27" transform="rotate(45)"/><ellipse rx="4" ry="11" cy="-27" transform="rotate(90)"/><ellipse rx="4" ry="11" cy="-27" transform="rotate(135)"/><ellipse rx="4" ry="11" cy="-27" transform="rotate(180)"/><ellipse rx="4" ry="11" cy="-27" transform="rotate(225)"/><ellipse rx="4" ry="11" cy="-27" transform="rotate(270)"/><ellipse rx="4" ry="11" cy="-27" transform="rotate(315)"/></g></g></symbol>
+</defs></svg>
+<div class="bar"></div>
+<div class="deck">
+<section class="s"><div class="split"><div><span class="tag" data-a>Manbashunoslik</span>
+<h1 data-a>O‘rta Osiyoning XVII–XIX asrlar tarixiga oid yozma manbalar</h1>
+<p data-a class="sm">Siyosiy-ijtimoiy voqealar · o‘zbek tilidagi manbalar · fors tilidagi manbalar</p></div>
+<div class="art" data-a="zoom" style="max-width:380px;margin:auto"><svg viewBox="0 0 400 400" width="100%" role="img" aria-label="Ornament">
+<g style="color:#E3C77E" opacity=".9"><use href="#ros" x="0" y="0" width="400" height="400"/></g>
+<g style="color:#E3C77E" opacity=".35"><use href="#ros" x="70" y="70" width="260" height="260" transform="rotate(22.5 200 200)"/></g>
+<circle cx="200" cy="200" r="150" fill="none" stroke="#E3C77E" stroke-width="1" stroke-dasharray="3 6" opacity=".5"/>
+</svg></div></div></section>
+<section class="s"><span class="tag" data-a>Reja</span><h2 data-a>Bugungi mavzu</h2>
+<div class="rep" data-a="left"><span class="num">1</span><p>Asosiy siyosiy-ijtimoiy voqealar</p></div>
+<div class="rep" data-a="left"><span class="num">2</span><p>O‘zbek tilidagi manbalar</p></div>
+<div class="rep" data-a="left"><span class="num">3</span><p>Fors tilidagi manbalar</p></div></section>
+<section class="s"><div class="split"><div><span class="tag" data-a>1 · Siyosiy-ijtimoiy voqealar</span><h2 data-a>Uch davlat: Buxoro, Xiva, Qo‘qon</h2>
+<div class="fact" data-a="left"><i>1</i><span>XVII–XIX asrlarda O‘rta Osiyoda <b>uch o‘zbek davlati</b> mavjud bo‘ldi: Buxoro xonligi (1785-yildan amirlik), Xiva va Qo‘qon xonliklari.</span></div>
+<div class="fact" data-a="left"><i>2</i><span><b>Qo‘qon xonligi 1709-yilda</b> Farg‘ona vodiysida Buxoroga tobe hududdan ajralib chiqib tashkil topdi (1709–1876).</span></div>
+<div class="fact" data-a="left"><i>3</i><span>Yozma manbalar shu uch markazda yaratildi: <b>Buxoroda</b> asosan fors-tojik, <b>Xorazmda</b> eski o‘zbek (chig‘atoy) tilida.</span></div></div><div class="art" data-a="zoom"><svg viewBox="0 0 420 320" width="100%" role="img" aria-label="Uch markaz"><rect x="1" y="1" width="418" height="318" rx="14" fill="#16233f" stroke="#E3C77E" stroke-opacity=".4"/><line x1="35.0" y1="35" x2="35.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="105.0" y1="35" x2="105.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="175.0" y1="35" x2="175.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="245.0" y1="35" x2="245.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="315.0" y1="35" x2="315.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="385.0" y1="35" x2="385.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="35.0" x2="385" y2="35.0" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="97.5" x2="385" y2="97.5" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="160.0" x2="385" y2="160.0" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="222.5" x2="385" y2="222.5" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="285.0" x2="385" y2="285.0" stroke="#B8903E" stroke-opacity=".14"/><line class="draw" pathLength="1" x1="184.8" y1="190.4" x2="244.1" y2="195.4" stroke="#E3C77E" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="1" stroke-dashoffset="1" style="animation-delay:0.4s"/><g data-a="zoom" style="--i:1"><circle cx="244.1" cy="195.4" r="5" fill="#9AA6BC" stroke="#14213A" stroke-width="2"/><text x="252.1" y="211.4" text-anchor="start" font-family="Inter,sans-serif" font-size="13" fill="#F3F0E8" stroke="#0E1730" stroke-width="3" paint-order="stroke">Samarqand</text></g><line class="draw" pathLength="1" x1="184.8" y1="190.4" x2="297.3" y2="126.7" stroke="#E3C77E" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="1" stroke-dashoffset="1" style="animation-delay:0.65s"/><g data-a="zoom" style="--i:2"><circle cx="297.3" cy="126.7" r="5" fill="#9AA6BC" stroke="#14213A" stroke-width="2"/><text x="291.3" y="114.7" text-anchor="end" font-family="Inter,sans-serif" font-size="13" fill="#F3F0E8" stroke="#0E1730" stroke-width="3" paint-order="stroke">Toshkent</text></g><line class="draw" pathLength="1" x1="184.8" y1="190.4" x2="356.5" y2="165.0" stroke="#E3C77E" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="1" stroke-dashoffset="1" style="animation-delay:0.9s"/><g data-a="zoom" style="--i:3"><circle cx="356.5" cy="165.0" r="5" fill="#9AA6BC" stroke="#14213A" stroke-width="2"/><text x="348.5" y="153.0" text-anchor="end" font-family="Inter,sans-serif" font-size="13" fill="#F3F0E8" stroke="#0E1730" stroke-width="3" paint-order="stroke">Qo‘qon</text></g><line class="draw" pathLength="1" x1="184.8" y1="190.4" x2="90.1" y2="123.3" stroke="#E3C77E" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="1" stroke-dashoffset="1" style="animation-delay:1.15s"/><g data-a="zoom" style="--i:4"><circle cx="90.1" cy="123.3" r="5" fill="#9AA6BC" stroke="#14213A" stroke-width="2"/><text x="98.1" y="113.3" text-anchor="start" font-family="Inter,sans-serif" font-size="13" fill="#F3F0E8" stroke="#0E1730" stroke-width="3" paint-order="stroke">Xiva</text></g><g class="pulse" style="transform-origin:184.8px 190.4px"><circle cx="184.8" cy="190.4" r="9" fill="#E3C77E" stroke="#14213A" stroke-width="2.5"/><text x="172.8" y="212.4" text-anchor="end" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#E3C77E" stroke="#0E1730" stroke-width="3" paint-order="stroke">Buxoro</text></g><text x="408" y="310" text-anchor="end" font-family="Inter,sans-serif" font-size="10.5" fill="#8C98B0">Sxematik xarita: shaharlar taxminiy o‘rnida, chegara va daryolar ko‘rsatilmagan</text></svg></div></div><div class="src">Manba: Iranica «Kokand Khanate», «Buxoro amirligi» (Vikipediya)</div></section>
+<section class="s"><span class="tag" data-a>1 · Voqealar tarmog‘i</span><h2 data-a>XVII asr oxiri – XVIII asr o‘rtalari</h2>
+<div class="rail"><div class="it" data-a="left"><span class="yr">1643–1663</span><span class="tx">Xivada Abulg‘ozi Bahodirxon hukmronligi; tarixchi-xon, «Shajarayi turk» muallifi</span></div><div class="it" data-a="left"><span class="yr">1702–1711</span><span class="tx">Buxoroda Ubaydullaxon; ichki tarqoqlik kuchayadi, 1711-yil fitnada o‘ldirildi</span></div><div class="it" data-a="left"><span class="yr">1709</span><span class="tx">Farg‘onada Qo‘qon xonligiga asos solindi (Shohruxbiy, ming urug‘i)</span></div><div class="it" data-a="left"><span class="yr">1711–1747</span><span class="tx">Buxoroda Abulfayzxon; real hokimiyat otaliqlar qo‘lida</span></div><div class="it" data-a="left"><span class="yr">1740</span><span class="tx">Eron shohi Nodirshoh Buxoro va Xivani bo‘ysundirdi (qaramlik ~1747-yilgacha)</span></div><div class="it" data-a="left"><span class="yr">1747</span><span class="tx">Nodirshoh o‘lgach, otaliq Muhammad Rahim Abulfayzxonni o‘ldirdi: mang‘itlar hokimiyati boshlandi</span></div></div><div class="src">Manba: inlibrary.uz (Buxoro, Xiva, Qo‘qon xonliklari maqolasi), Vikipediya «Abu al-Fayz Khan»</div></section>
+<section class="s"><div class="split"><div><span class="tag" data-a>1 · Buxoro</span><h2 data-a>Ashtarxoniylardan mang‘itlarga</h2>
+<div class="fact" data-a="left"><i>1</i><span><b>1747–1785</b>: Muhammad Rahim, so‘ng otaliq Doniyolbiy real hokim; xon nomigagina qolgan.</span></div>
+<div class="fact" data-a="left"><i>2</i><span><b>1785</b>: Shohmurod (Amiri Ma’sum) amir unvonini oldi — <b>Buxoro amirligi</b> rasman tuzildi.</span></div>
+<div class="fact" data-a="left"><i>3</i><span>Keyin: Haydar, Nasrullo (1827–1860), Muzaffar (1860–1885).</span></div>
+<div class="fact" data-a="left"><i>!</i><span>Haydar/Nasrullo yillari manbalarda 1 yilga farq qiladi.</span></div></div><div class="art" data-a="zoom"><svg viewBox="0 0 160 160" width="100%" role="img" aria-label="1785">
+<circle cx="80" cy="80" r="74" fill="#101a31" stroke="#E3C77E" stroke-width="3"/>
+<circle cx="80" cy="80" r="64" fill="none" stroke="#E3C77E" stroke-width="1" stroke-dasharray="2 4"/>
+<g style="color:#E3C77E" opacity=".45"><use href="#ros" x="12" y="12" width="136" height="136"/></g>
+<text x="80" y="91" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#E3C77E">1785</text></svg></div></div><div class="src">Manba: Vikipediya «Emirate of Bukhara», BuxDU maqolalari, Central Asia jurnali</div></section>
+<section class="s"><span class="tag" data-a>1 · Xiva va Qo‘qon</span><h2 data-a>Ikki xonlik: XVIII–XIX asrlar</h2>
+<div class="two"><div class="col mini"><h3>Xiva xonligi</h3>
+<div class="card" data-a="zoom"><b>Qo‘ng‘irotlar (1804–1920)</b><span>Yangi sulola XIX asr boshida o‘rnatildi; saroyda chig‘atoy tilidagi tarixnavislik rivojlandi</span></div>
+<div class="card" data-a="zoom"><b>Muhammad Rahimxon I</b><span>Munisga «Firdavs ul-iqbol»ni yozishni topshirdi (1813-yilda davom etayotgan edi)</span></div></div>
+<div class="col mini"><h3>Qo‘qon xonligi</h3>
+<div class="card" data-a="zoom"><b>Shohruxbiy (1709–1721)</b><span>Ming urug‘idan; Chodak xojalaridan hokimiyatni kuch bilan oldi</span></div>
+<div class="card" data-a="zoom"><b>Alim, Umar, Madali</b><span>Eng qudratli davr: Alim (vafoti 1809), Umar (1809–1822), Madali (1822–1842)</span></div></div></div>
+<div class="src">Manba: Shioya (TUFS) «Xiva xonligida tarixnavislik», yuz.uz, bigenc.ru</div></section>
+<section class="s"><span class="tag" data-a>1 · Rossiya istilosi</span><h2 data-a>Xonliklarning tugashi</h2>
+<div class="rail"><div class="it" data-a="left"><span class="yr">1865</span><span class="tx">Rossiya qo‘shinlari Toshkentni egalladi; Buxoro bilan to‘qnashuvlar boshlandi</span></div><div class="it" data-a="left"><span class="yr">1868</span><span class="tx">Amir Muzaffar tinchlik shartnomasini imzoladi (18-iyun); Samarqand Rossiya tarkibiga o‘tdi</span></div><div class="it" data-a="left"><span class="yr">1873</span><span class="tx">Buxoro Rossiya protektoratiga aylandi; Xiva xonligi ham Rossiyaga qaram bo‘ldi</span></div><div class="it" data-a="left"><span class="yr">1873–1876</span><span class="tx">Qo‘qonda ruslarga qarshi qo‘zg‘olon; 1876-yilda xonlik tugatildi</span></div><div class="it" data-a="left"><span class="yr">1920</span><span class="tx">Buxoro amirligi tugatildi</span></div></div>
+<div class="fact" data-a="left"><i>!</i><span>Xiva bo‘yicha 1873-yil umumiy ma’lumot; boshqa sanalar yuqoridagi manbalarda tekshirilgan.</span></div><div class="src">Manba: Vikipediya «Emirate of Bukhara», bigenc.ru «История Узбекистана»</div></section>
+<section class="s"><span class="tag" data-a>2 · O‘zbek tilidagi manbalar</span><h2 data-a>Eski o‘zbek (chig‘atoy) tilida yozilgan tarix</h2>
+<div class="fact" data-a="left"><i>1</i><span>XVI–XIX asr eski o‘zbek tilidagi manbalar: <b>Tavorixi guzida (Nusratnoma)</b>, <b>Shayboniynoma</b>, <b>Boburnoma</b> — XVI asr an’anasi.</span></div>
+<div class="fact" data-a="left"><i>2</i><span>XVII–XIX asrlarda ayniqsa <b>Xorazmda</b> kuchli maktab shakllandi: Abulg‘ozi, Munis, Ogahiy, Bayoniy.</span></div>
+<div class="fact" data-a="left"><i>3</i><span>Bu asarlar tarix bilan birga <b>badiiy tus</b> va she’riy parchalarga ega.</span></div>
+<div class="chips"><span class="chip" data-a="zoom">Shajarayi tarokima</span><span class="chip" data-a="zoom">Shajarayi turk</span><span class="chip" data-a="zoom">Firdavs ul-iqbol</span><span class="chip" data-a="zoom">Riyoz ud-davla</span><span class="chip" data-a="zoom">Zubdat ut-tavorix</span><span class="chip" data-a="zoom">Jome’ ul-voqeoti sultoniy</span><span class="chip" data-a="zoom">Gulshani davlat</span><span class="chip" data-a="zoom">Shohidi iqbol</span><span class="chip" data-a="zoom">Shajarayi Xorazmshohiy</span></div><div class="src">Manba: urdu.uz va buxdu.uz fan dasturlari, unilibrary.uz</div></section>
+<section class="s"><div class="split"><div><span class="tag" data-a>2 · Abulg‘ozi Bahodirxon</span><h2 data-a>Xon va tarixchi</h2>
+<div class="fact" data-a="left"><i>1</i><span>Xiva xoni (1643–1663), olim, tabib; 1603-yilda tug‘ilgan.</span></div>
+<div class="fact" data-a="left"><i>2</i><span><b>«Shajarayi tarokima»</b> (turkmanlar shajarasi) — taxminan <b>1659</b>-yilda yakunlangan.</span></div>
+<div class="fact" data-a="left"><i>3</i><span><b>«Shajarayi turk»</b> — <b>Anushaxon</b> topshirig‘i bilan <b>Mahmud Urganjiy</b> 1665-yilda tugatdi. Tabobatga oid «Manofe’ ul-inson» ham bor.</span></div>
+<div class="fact" data-a="left"><i>!</i><span>Vafot yili (1663/64) va birinchi asar yili manbalarda turlicha.</span></div></div><div class="art" data-a="zoom"><svg viewBox="0 0 130 170" width="100%" role="img" aria-label="Kitob">
+<ellipse cx="68" cy="162" rx="52" ry="6" fill="#000" opacity=".3"/>
+<rect x="14" y="8" width="104" height="150" rx="5" fill="#7B1E2B" stroke="#E3C77E" stroke-width="2"/>
+<rect x="14" y="8" width="14" height="150" rx="3" fill="#000" opacity=".25"/>
+<rect x="24" y="16" width="88" height="134" fill="none" stroke="#E3C77E" stroke-width="1.2" opacity=".8"/>
+<g style="color:#E3C77E"><use href="#ros" x="42" y="26" width="56" height="56"/></g><rect x="34" y="96" width="54" height="3" rx="1.5" fill="#E3C77E" opacity=".85"/><rect x="38" y="108" width="44" height="3" rx="1.5" fill="#E3C77E" opacity=".85"/><rect x="34" y="120" width="54" height="3" rx="1.5" fill="#E3C77E" opacity=".85"/>
+<rect x="112" y="60" width="9" height="30" rx="2" fill="#E3C77E" opacity=".9"/></svg></div></div><div class="src">Manba: Vikipediya «Abu al-Ghazi Bahadur», oefen.uz, arxiv.uz</div></section>
+<section class="s"><span class="tag" data-a>2 · Xorazm tarixnavisligi</span><h2 data-a>Abulg‘oziydan Bayoniygacha</h2>
+<div class="two"><div class="hier">
+<div class="box" data-a="zoom"><b>Abulg‘ozi</b><small>XVII asr · Shajarayi turk</small></div><div class="ar">▼</div>
+<div class="box" data-a="zoom"><b>Munis</b><small>1778–1829 · Firdavs ul-iqbol</small></div><div class="ar">▼</div>
+<div class="box" data-a="zoom"><b>Ogahiy</b><small>Munis ishini davom ettirdi</small></div><div class="ar">▼</div>
+<div class="box" data-a="zoom"><b>Bayoniy</b><small>Shajarayi Xorazmshohiy</small></div></div>
+<div><div class="fact" data-a="left"><i>1</i><span>Zanjir: <b>shajaraviy tarixnavislik</b> an’anasi.</span></div>
+<div class="fact" data-a="left"><i>2</i><span>Munis Muhammad Rahimxon I buyrug‘i bilan <b>«Firdavs ul-iqbol»</b>ni yozdi (1813-yilda davom etgan).</span></div>
+<div class="fact" data-a="left"><i>3</i><span>Ogahiy uni yakunladi; «Riyoz ud-davla» (1844), «Zubdat ut-tavorix» (1846) ham uniki.</span></div>
+<div class="fact" data-a="left"><i>4</i><span>Bayoniy voqealarni qayta yozib to‘ldirdi.</span></div></div></div><div class="src">Manba: oriens.uz maqolalari, ziyouz.com (Bayoniy «Shajarayi Xorazmshohiy»), UrDU</div></section>
+<section class="s"><div class="split"><div><span class="tag" data-a>3 · Fors tilidagi manbalar</span><h2 data-a>Fors-tojik tilidagi tarixiy asarlar</h2>
+<div class="fact" data-a="left"><i>1</i><span>Buxoro va Balxda yaratilgan asarlarning aksariyati <b>fors-tojik</b> tilida.</span></div>
+<div class="fact" data-a="left"><i>2</i><span>XVII–XIX asr guruhi: <b>Silsilat as-salotin</b>, <b>Tuhfai xoniy</b>, <b>Fathnomayi sultoniy</b>, <b>Navodir ul-vaqoye</b>.</span></div>
+<div class="fact" data-a="left"><i>3</i><span>XVII asr oxiri – XVIII boshi: <b>Tarixi Muqimxoniy</b>, <b>Ubaydullanoma</b>, <b>Tarixi Abulfayzxon</b>, <b>Tarixi Roqimiy</b>.</span></div></div><div class="art" data-a="zoom"><svg viewBox="0 0 420 320" width="100%" role="img" aria-label="Fors tilidagi manbalar markazlari"><rect x="1" y="1" width="418" height="318" rx="14" fill="#16233f" stroke="#E3C77E" stroke-opacity=".4"/><line x1="35.0" y1="35" x2="35.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="105.0" y1="35" x2="105.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="175.0" y1="35" x2="175.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="245.0" y1="35" x2="245.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="315.0" y1="35" x2="315.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="385.0" y1="35" x2="385.0" y2="285" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="35.0" x2="385" y2="35.0" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="97.5" x2="385" y2="97.5" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="160.0" x2="385" y2="160.0" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="222.5" x2="385" y2="222.5" stroke="#B8903E" stroke-opacity=".14"/><line x1="35" y1="285.0" x2="385" y2="285.0" stroke="#B8903E" stroke-opacity=".14"/><line class="draw" pathLength="1" x1="140.9" y1="71.5" x2="252.0" y2="77.5" stroke="#E3C77E" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="1" stroke-dashoffset="1" style="animation-delay:0.4s"/><g data-a="zoom" style="--i:1"><circle cx="252.0" cy="77.5" r="5" fill="#9AA6BC" stroke="#14213A" stroke-width="2"/><text x="260.0" y="93.5" text-anchor="start" font-family="Inter,sans-serif" font-size="13" fill="#F3F0E8" stroke="#0E1730" stroke-width="3" paint-order="stroke">Samarqand</text></g><line class="draw" pathLength="1" x1="140.9" y1="71.5" x2="249.4" y2="222.0" stroke="#E3C77E" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="1" stroke-dashoffset="1" style="animation-delay:0.65s"/><g data-a="zoom" style="--i:2"><circle cx="249.4" cy="222.0" r="5" fill="#9AA6BC" stroke="#14213A" stroke-width="2"/><text x="257.4" y="236.0" text-anchor="start" font-family="Inter,sans-serif" font-size="13" fill="#F3F0E8" stroke="#0E1730" stroke-width="3" paint-order="stroke">Balx</text></g><g class="pulse" style="transform-origin:140.9px 71.5px"><circle cx="140.9" cy="71.5" r="9" fill="#E3C77E" stroke="#14213A" stroke-width="2.5"/><text x="128.9" y="93.5" text-anchor="end" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#E3C77E" stroke="#0E1730" stroke-width="3" paint-order="stroke">Buxoro</text></g><text x="408" y="310" text-anchor="end" font-family="Inter,sans-serif" font-size="10.5" fill="#8C98B0">Sxematik xarita: shaharlar taxminiy o‘rnida, chegara va daryolar ko‘rsatilmagan</text></svg></div></div><div class="src">Manba: buxdu.uz, urdu.uz va cspu.uz manbashunoslik dasturlari</div></section>
+<section class="s"><span class="tag" data-a>3 · Buxoro va Balx</span><h2 data-a>Muqimxoniy · Ubaydullanoma · Abulfayzxon</h2>
+<div class="two"><div class="col mini">
+<div class="card" data-a="zoom"><b>Muhammad Yusuf Munshiy — «Tarixi Muqimxoniy»</b><span>Balx xoni Muhammad Muqimxon buyrug‘i bilan; kirish va 3 bobdan iborat; Buxoro XVII asr oxiri – XVIII boshi uchun muhim</span></div>
+<div class="card" data-a="zoom"><b>Mir Muhammad Amin Buxoriy — «Ubaydullanoma»</b><span>Buxoro xonligining 1702–1716-yillardagi siyosiy va madaniy hayoti; yer egaligi, soliqlar haqida ma’lumot; 10 dan ortiq qo‘lyozmasi bor</span></div></div>
+<div class="col mini">
+<div class="card" data-a="zoom"><b>Abdurahmon Davlat — «Tarixi Abulfayzxon»</b><span>Hajmi kichik (161 varaq); «Ubaydullanoma»ning davomi; 1711–1723-yillar voqealari</span></div>
+<div class="card" data-a="zoom"><b>Said Roqim Samarqandiy — «Tarixi Roqimiy»</b><span>XVII asr 2-yarmi – XVIII asr; badiiy tus va she’riy namunalar xos</span></div></div></div><div class="src">Manba: oefen.uz tarixshunoslik slaydi, inlibrary.uz (BuxDU), unilibrary.uz</div></section>
+<section class="s"><div class="split"><div><span class="tag" data-a>3 · Mang‘itlar davri</span><h2 data-a>Karminagiy · Salim · Mir Olim</h2>
+<div class="fact" data-a="left"><i>1</i><span><b>Qozi Vafo Karminagiy «Tuhfai xoniy»</b>: 1722–1759-yillar Buxoro tarixi.</span></div>
+<div class="fact" data-a="left"><i>2</i><span><b>Mir Muhammad Salim «Silsilat as-salotin»</b>: XVIII asr boshi; hujjatlardan iqtibos keltiradi.</span></div>
+<div class="fact" data-a="left"><i>3</i><span><b>Mir Olim Buxoriy «Fathnomayi sultoniy»</b>: mang‘itlar (Shohmurod – Nasrullo) davri.</span></div>
+<div class="fact" data-a="left"><i>!</i><span>Mir Olim asari mazmuni bitta manbada uchradi.</span></div></div><div class="art" data-a="zoom"><svg viewBox="0 0 130 170" width="100%" role="img" aria-label="Kitob">
+<ellipse cx="68" cy="162" rx="52" ry="6" fill="#000" opacity=".3"/>
+<rect x="14" y="8" width="104" height="150" rx="5" fill="#1F5B4A" stroke="#E3C77E" stroke-width="2"/>
+<rect x="14" y="8" width="14" height="150" rx="3" fill="#000" opacity=".25"/>
+<rect x="24" y="16" width="88" height="134" fill="none" stroke="#E3C77E" stroke-width="1.2" opacity=".8"/>
+<g style="color:#E3C77E"><use href="#ros" x="42" y="26" width="56" height="56"/></g><rect x="34" y="96" width="54" height="3" rx="1.5" fill="#E3C77E" opacity=".85"/><rect x="38" y="108" width="44" height="3" rx="1.5" fill="#E3C77E" opacity=".85"/><rect x="34" y="120" width="54" height="3" rx="1.5" fill="#E3C77E" opacity=".85"/>
+<rect x="112" y="60" width="9" height="30" rx="2" fill="#E3C77E" opacity=".9"/></svg></div></div><div class="src">Manba: academia.edu (Tuhfai xoniy tahlili), Iranica «Historiography xii», oefen.uz</div></section>
+<section class="s"><div class="split"><div><span class="tag" data-a>3 · Ahmad Donish</span><h2 data-a>Navodir ul-vaqoye</h2>
+<div class="fact" data-a="left"><i>1</i><span><b>1827–1897</b>, Buxorolik tarixchi va ma’rifatparvar; fors-tojik tilida yozgan.</span></div>
+<div class="fact" data-a="left"><i>2</i><span><b>1869 va 1873</b>-yillarda elchi mirzosi sifatida Peterburgda bo‘lgan.</span></div>
+<div class="fact" data-a="left"><i>3</i><span><b>«Navodir ul-vaqoye»</b> — «Nodir voqealar»; islohot g‘oyalari.</span></div>
+<div class="fact" data-a="left"><i>4</i><span><b>«Risola»</b> — mang‘itlar xonadonining qisqacha tarixi (~138 yil).</span></div>
+</div><div class="art" data-a="zoom"><svg viewBox="0 0 160 160" width="100%" role="img" aria-label="AD">
+<circle cx="80" cy="80" r="74" fill="#101a31" stroke="#E3C77E" stroke-width="3"/>
+<circle cx="80" cy="80" r="64" fill="none" stroke="#E3C77E" stroke-width="1" stroke-dasharray="2 4"/>
+<g style="color:#E3C77E" opacity=".45"><use href="#ros" x="12" y="12" width="136" height="136"/></g>
+<text x="80" y="95" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#E3C77E">AD</text></svg></div></div><div class="src">Manba: Iranica «Danes», Vikipediya «Ahmad Donish», inlibrary.uz, BuxDU maqolalari</div></section>
+<section class="s"><span class="tag" data-a>Xulosa</span><h2 data-a>Ikki til — ikki maktab</h2>
+<div class="two"><div class="col mini"><h3>O‘zbek tilidagi</h3>
+<div class="card" data-a="zoom"><b>Markaz</b><span>Xorazm (Xiva saroyi)</span></div><div class="card" data-a="zoom"><b>Xususiyat</b><span>Shajaraviy tarix; Abulg‘ozi → Munis → Ogahiy → Bayoniy</span></div><div class="card" data-a="zoom"><b>Asosiy asarlar</b><span>Shajarayi turk, Firdavs ul-iqbol, Shajarayi Xorazmshohiy</span></div></div>
+<div class="col mini"><h3>Fors-tojik tilidagi</h3>
+<div class="card" data-a="zoom"><b>Markaz</b><span>Buxoro va Balx</span></div><div class="card" data-a="zoom"><b>Xususiyat</b><span>Siyosiy voqealar, ijtimoiy-iqtisodiy ma’lumot, keyin islohotchilik</span></div><div class="card" data-a="zoom"><b>Asosiy asarlar</b><span>Ubaydullanoma, Tuhfai xoniy, Navodir ul-vaqoye</span></div></div></div>
+<div class="fact" data-a="left"><i>!</i><span>Bu davr tarixi hali <b>kam o‘rganilgan</b>; ko‘p qo‘lyozmalar nashr etilmagan.</span></div><div class="src">Manba: arxiv.uz tarixshunoslik maqolasi, urdu.uz va buxdu.uz dasturlari</div></section>
+</div>
+<div class="ui"><span class="n"></span><button id="pv" aria-label="Oldingi">‹</button><button id="nx" aria-label="Keyingi">›</button><button id="fs" aria-label="To'liq ekran">⛶</button><a href="../../shaxsiy.html">✕</a></div>
+<script src="../deck.js"></script></body></html>
