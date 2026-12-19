@@ -19,8 +19,13 @@ const CODE='ABCD2345';
 // 1 secret check
 assert.equal((await hook({},'wrong')).status,403);
 // 2 file before pairing
-await hook({message:{chat:{id:1,type:'private'},document:{file_id:'F',file_name:'a.pptx',file_size:100}}});
-assert.match(sent.at(-1).text,/Avval saytga ulaning/);
+await hook({message:{chat:{id:9,type:'private'},document:{file_id:'F',file_name:'a.pptx',file_size:100}}});
+const auto=store.get('chat:9');assert.match(auto,/^[A-HJ-NP-Z2-9]{8}$/);
+assert.ok(sent.at(-1).text.includes(auto));
+await hook({message:{chat:{id:9,type:'private'},text:'/xona'}});assert.ok(sent.at(-1).text.includes(auto));
+await hook({message:{chat:{id:9,type:'private'},text:'/yangi'}});assert.notEqual(store.get('chat:9'),auto);
+await hook({message:{chat:{id:8,type:'private'},text:'/start'}});assert.match(store.get('chat:8'),/^[A-HJ-NP-Z2-9]{8}$/);
+let ra=await w.fetch(new Request('https://w.dev/api/inbox/'+auto),env,ctx);assert.equal((await ra.json()).items.length,1);
 // 3 bad code & good code
 await hook({message:{chat:{id:1,type:'private'},text:'/start BAD'}});
 assert.match(sent.at(-1).text,/noto'g'ri/);

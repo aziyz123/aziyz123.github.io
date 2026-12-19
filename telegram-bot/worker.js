@@ -2,6 +2,7 @@
  * Fayl Uzatish — Telegram bot ko'prigi (Cloudflare Worker).
  *
  * Oqim:
+ *  0) Bot xonasi: botga fayl yuborilsa (yoki /xona) bot o'zi KOD beradi; doskada saytda «Telegramdan» bo'limiga kod kiritiladi.
  *  1) Sayt xona ochganda 8 belgili KOD yaratadi va  https://t.me/<bot>?start=<KOD>  havolasini (QR) ko'rsatadi.
  *  2) Foydalanuvchi botni ochadi → /start <KOD>  → bot shu chatni KOD ga bog'laydi.
  *  3) Foydalanuvchi botga fayl (slayd, PDF, rasm) yuboradi → bot uni KOD ning "inbox"iga yozadi.
@@ -18,7 +19,13 @@ const MAX_BYTES = 20 * 1024 * 1024;    // Telegram Bot API getFile chegarasi
 const TTL = 24 * 3600;                 // bog'lanish va fayllar ro'yxati 24 soat saqlanadi
 const MAX_ITEMS = 20;
 
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 ta belgi, saytdagi bilan bir xil
 const enc = new TextEncoder();
+function newCode() {
+  const b = new Uint8Array(8);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => ALPHA[x % 32]).join('');
+}
 
 function corsHeaders(req, env) {
   const origin = req.headers.get('Origin') || '';
@@ -65,10 +72,30 @@ const say = (env, chat, text) => tg(env, 'sendMessage', { chat_id: chat, text, d
 
 const HELP =
   "Salom! Men Fayl Uzatish botiman.\n\n" +
-  "1) Kompyuterda saytni oching → «Kompyuter» → «Xona ochish».\n" +
-  "2) Ekrandagi QR kodni skanerlang yoki «Telegram orqali yuborish» havolasini bosing (yoki botga 8 belgili kodni yozing).\n" +
-  "3) Keyin slayd faylini (PPTX, PDF…) shu yerga yuboring — u saytda paydo bo'ladi.\n\n" +
-  "Fayl hajmi 20 MB gacha.";
+  "📥 Telefondan → smart doskaga (kodli xona, 24 soat):\n" +
+  "1) Menga fayl yuboring (PPTX, PDF, rasm…) — men sizga 8 belgili KOD beraman.\n" +
+  "2) Doskada saytni oching → «Fayl Uzatish» → «✈️ Telegramdan» → kodni kiriting.\n" +
+  "Yangi kod kerak bo'lsa: /yangi\n\n" +
+  "💻 Yoki kompyuterda «Xona ochish» → QR ni skanerlang (yoki sayt kodini shu yerga yozing).\n\n" +
+  "Fayl hajmi 20 MB gacha. Fayllar 24 soatdan keyin o'chadi.";
+
+function roomMsg(code, created) {
+  return (created ? "🆕 Yangi xona ochildi.\n" : "🔑 Xonangiz:\n") +
+    "KOD: " + code + "\n\n" +
+    "Endi fayllarni shu yerga yuboring.\n" +
+    "Doskada: sayt → Fayl Uzatish → «✈️ Telegramdan» → shu kodni kiriting.\n" +
+    "Kod 24 soat amal qiladi.";
+}
+// chatga xona (kod) beradi; force=true bo'lsa har doim yangisini yaratadi
+async function ensureRoom(env, chat, force) {
+  if (!force) {
+    const ex = await env.FAYL_KV.get('chat:' + chat);
+    if (ex) return { code: ex, created: false };
+  }
+  const code = newCode();
+  await env.FAYL_KV.put('chat:' + chat, code, { expirationTtl: TTL });
+  return { code, created: true };
+}
 
 async function getInbox(env, code) {
   const raw = await env.FAYL_KV.get('inbox:' + code);
@@ -86,6 +113,9 @@ async function onUpdate(env, upd) {
     const t = m.text.trim();
     const mm = t.match(/^\/start(?:@\w+)?(?:\s+(\S+))?$/i);
     let code = null;
+    if (/^\/(xona|kod)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, false); await say(env, chat, roomMsg(r.code, r.created)); return; }
+    if (/^\/(yangi|new)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, true); await say(env, chat, roomMsg(r.code, true)); return; }
+    if (mm && !mm[1]) { const r = await ensureRoom(env, chat, false); await say(env, chat, HELP + "\n\n" + roomMsg(r.code, r.created)); return; }
     if (mm && mm[1]) code = mm[1].toUpperCase();
     else if (!mm && CODE_RE.test(t.toUpperCase())) code = t.toUpperCase();
     if (code) {
@@ -108,15 +138,16 @@ async function onUpdate(env, upd) {
   }
   if (!file) { await say(env, chat, "Faqat fayl yoki rasm yuboring (hujjat sifatida)."); return; }
 
-  const code = await env.FAYL_KV.get('chat:' + chat);
-  if (!code) { await say(env, chat, "Avval saytga ulaning.\n\n" + HELP); return; }
+  let code = await env.FAYL_KV.get('chat:' + chat);
+  let created = false;
+  if (!code) { const r = await ensureRoom(env, chat, false); code = r.code; created = true; }
   if (file.size > MAX_BYTES) { await say(env, chat, "❌ Fayl 20 MB dan katta. Kichikroq fayl yuboring yoki saytdagi «Telefon» rejimidan foydalaning."); return; }
 
   const items = await getInbox(env, code);
   const item = { id: rid(), name: safeName(file.name), size: file.size, mime: file.mime, file_id: file.file_id, ts: Date.now() };
   items.push(item);
   await env.FAYL_KV.put('inbox:' + code, JSON.stringify(items.slice(-MAX_ITEMS)), { expirationTtl: TTL });
-  await say(env, chat, "✅ «" + item.name + "» saytga yuborildi.");
+  await say(env, chat, "✅ «" + item.name + "» yuborildi.\nKOD: " + code + (created ? "\n\nDoskada: sayt → Fayl Uzatish → «✈️ Telegramdan» → shu kodni kiriting (24 soat amal qiladi)." : ""));
 }
 
 async function webhook(req, env, ctx) {
