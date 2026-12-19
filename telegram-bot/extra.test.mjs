@@ -44,7 +44,7 @@ await msg(5,'/jadval 5A');
 const sm=calls.filter(x=>x.method==='sendMessage').slice(-2);
 assert.match(sm[0].body.text,/07:00/);assert.ok(sm[1].body.text.indexOf('1-dars')<sm[1].body.text.indexOf('2-dars'));assert.match(sm[1].body.text,/Kuch &lt;1&gt;/);assert.match(sm[1].body.text,/https:\/\/x\.uz/);
 assert.equal(store.get('sched:5'),'5A');
-calls.length=0;await w.scheduled({cron:'0 2 * * *'},env,ctx);await Promise.all(pend.splice(0));
+calls.length=0;await w.scheduled({scheduledTime:Date.UTC(2026,11,20,2,0)},env,ctx);await Promise.all(pend.splice(0));
 assert.ok(last('sendMessage')&&last('sendMessage').body.chat_id==='5'&&/5A/.test(last('sendMessage').body.text),'cron eslatma');
 await msg(8,'/jadval EMPTY');assert.match(last('sendMessage').body.text,/dars yozilmagan/);
 await msg(5,'/jadvalstop');assert.equal(store.has('sched:5'),false);

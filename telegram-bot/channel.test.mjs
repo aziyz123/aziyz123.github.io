@@ -56,6 +56,6 @@ await hook({message:{chat:{id:111,type:'private'},from:{id:111},text:'/test2'}})
 assert.match(sends().at(-1).body.text,/tayyorlanmadi/);assert.ok(!sends().some(c=>c.body.chat_id==='@byaziyz'));
 // auto rejim + cron
 aiMode='good';env.POST_MODE='auto';calls.length=0;
-await w.scheduled({cron:'0 16 * * *'},env,ctx);await Promise.all(pend.splice(0));
+await w.scheduled({scheduledTime:Date.UTC(2026,11,20,16,0)},env,ctx);await Promise.all(pend.splice(0));
 const ch=sends().find(c=>c.body.chat_id==='@byaziyz');assert.ok(ch&&ch.body.text.includes('tavallud'));
 console.log('CHANNEL TESTS PASSED');

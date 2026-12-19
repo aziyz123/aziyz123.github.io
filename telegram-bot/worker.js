@@ -562,10 +562,12 @@ export default {
     }
     return new Response('not found', { status: 404 });
   },
-  // Cron: "0 4 * * *" (Toshkent 09:00) — voqea; "0 16 * * *" (Toshkent 21:00) — tavallud
+  // Cron: har soat ishga tushadi (masalan "0 * * * *"); ish UTC soatiga qarab tanlanadi:
+  // 02 (Toshkent 07:00) — jadval eslatmasi; 04 (09:00) — voqea posti; 16 (21:00) — tavallud posti
   async scheduled(event, env, ctx) {
-    if (String(event.cron || '').trim().startsWith('0 2')) { ctx.waitUntil(runReminders(env).catch((e) => console.log('rem error', e && e.message))); return; }
-    const kind = String(event.cron || '').trim().startsWith('0 16') ? 'births' : 'events';
-    ctx.waitUntil(runPosting(env, kind).catch((e) => console.log('cron error', e && e.message)));
+    const h = new Date(event.scheduledTime || Date.now()).getUTCHours();
+    if (h === 2) ctx.waitUntil(runReminders(env).catch((e) => console.log('rem error', e && e.message)));
+    else if (h === 4) ctx.waitUntil(runPosting(env, 'events').catch((e) => console.log('cron error', e && e.message)));
+    else if (h === 16) ctx.waitUntil(runPosting(env, 'births').catch((e) => console.log('cron error', e && e.message)));
   }
 };

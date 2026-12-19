@@ -74,7 +74,7 @@ Shundan keyin sahifada «Xona ochish» bosilganda xona kodi ostida **«📨 Tele
 ## Boshqaruv buyruqlari
 - `/post` (yoki `/post matn`) — kanalga qo'lda post: matn yoki rasm+izoh yuboring → ko'rib chiqish → ✅ chiqarish / ✨ AI bilan yaxshilash / ❌. Faqat egasi (OWNER_ID).
 - `/bilim 123456` — Bilim Kechasi taxtasini (6 xonali kod) Firebase orqali boshqarish. Taxta sahifasida «📱 Telefon pulti» ochiq bo'lishi kerak.
-- `/jadval SINF` — har kuni 07:00 (Toshkent) Dars jadvali eslatmasi; `/jadvalstop` — o'chirish. Cron: `0 2 * * *`.
+- `/jadval SINF` — har kuni 07:00 (Toshkent) Dars jadvali eslatmasi; `/jadvalstop` — o'chirish. Cron: har soat (`0 * * * *`); worker UTC soatiga qarab ishlaydi (02 jadval, 04 voqea, 16 tavallud).
 - `/mavzu matn`, `/mavzular`, `/mavzutoza` — mavzu buyurtmalari ro'yxati (faqat egasi).
 - Ixtiyoriy muhit o'zgaruvchisi: `FIREBASE_URL` (standart: osonvakerak-default-rtdb).
 Testlar: `node extra.test.mjs`.
