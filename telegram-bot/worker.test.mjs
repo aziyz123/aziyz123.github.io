@@ -8,6 +8,7 @@ globalThis.fetch=async(url,opt)=>{
   if(url.includes('/sendMessage')){sent.push(JSON.parse(opt.body));return new Response(JSON.stringify({ok:true}))}
   if(url.includes('/getFile'))return new Response(JSON.stringify({ok:true,result:{file_path:'documents/file_1.pptx'}}));
   if(url.includes('/file/bot'))return new Response('PPTXDATA',{headers:{'Content-Length':'8'}});
+  if(/\/(setMy\w+|setChatMenuButton|answerCallbackQuery)/.test(url))return new Response(JSON.stringify({ok:true,result:true}));
   if(url.includes('/setWebhook'))return new Response(JSON.stringify({ok:true}));
   if(url.includes('/getMe'))return new Response(JSON.stringify({ok:true,result:{username:'fayl_bot'}}));
   throw new Error('unexpected '+url);
@@ -66,4 +67,12 @@ r=await w.fetch(new Request('https://w.dev/setup?key=bad'),env,ctx);assert.equal
 r=await w.fetch(new Request('https://w.dev/setup?key=sec_123'),env,ctx);assert.equal((await r.json()).bot,'fayl_bot');
 // 9 help text & non-file
 await hook({message:{chat:{id:1,type:'private'},text:'salom'}});assert.match(sent.at(-1).text,/Fayl Uzatish botiman/);
+// 10 chiroyli xabarlar
+await hook({message:{chat:{id:30,type:'private'},from:{id:30},text:'/start'}});
+let last=sent.at(-1);assert.equal(last.parse_mode,'HTML');assert.match(last.text,/<code>[A-HJ-NP-Z2-9]{8}<\/code>/);assert.ok(last.reply_markup.inline_keyboard[0][0].url.includes('fayl-uzatish'));
+await hook({callback_query:{id:'c',from:{id:30},data:'new',message:{chat:{id:30},message_id:1}}});
+assert.match(sent.at(-1).text,/Yangi xona/);
+await hook({message:{chat:{id:30,type:'private'},from:{id:30},document:{file_id:'Z',file_name:'a<b>.pdf',file_size:50}}});
+assert.match(sent.at(-1).text,/a&lt;b&gt;\.pdf/);
+r=await w.fetch(new Request('https://w.dev/setup?key=sec_123'),env,ctx);const pj=await r.json();assert.ok(Object.values(pj.profile).every(Boolean));
 console.log('ALL WORKER TESTS PASSED');

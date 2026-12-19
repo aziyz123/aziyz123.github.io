@@ -69,22 +69,28 @@ async function tg(env, method, body) {
   return r.json().catch(() => ({ ok: false }));
 }
 const say = (env, chat, text) => tg(env, 'sendMessage', { chat_id: chat, text, disable_web_page_preview: true });
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const SITE = 'https://aziyz123.github.io/fayl-uzatish.html';
+const sayH = (env, chat, html, kb) => tg(env, 'sendMessage', Object.assign({ chat_id: chat, text: html, parse_mode: 'HTML', disable_web_page_preview: true }, kb ? { reply_markup: kb } : {}));
+const roomKb = () => ({ inline_keyboard: [[{ text: '🌐 Saytni ochish', url: SITE }], [{ text: '🔑 Kodim', callback_data: 'room' }, { text: '🆕 Yangi kod', callback_data: 'new' }]] });
 
 const HELP =
-  "Salom! Men Fayl Uzatish botiman.\n\n" +
-  "📥 Telefondan → smart doskaga (kodli xona, 24 soat):\n" +
-  "1) Menga fayl yuboring (PPTX, PDF, rasm…) — men sizga 8 belgili KOD beraman.\n" +
-  "2) Doskada saytni oching → «Fayl Uzatish» → «✈️ Telegramdan» → kodni kiriting.\n" +
-  "Yangi kod kerak bo'lsa: /yangi\n\n" +
-  "💻 Yoki kompyuterda «Xona ochish» → QR ni skanerlang (yoki sayt kodini shu yerga yozing).\n\n" +
-  "Fayl hajmi 20 MB gacha. Fayllar 24 soatdan keyin o'chadi.";
+  "👋 <b>Salom! Men Fayl Uzatish botiman.</b>\n\n" +
+  "<b>📥 Telefondan → smart doskaga</b>\n" +
+  "1️⃣ Menga fayl yuboring (PPTX, PDF, rasm…)\n" +
+  "2️⃣ Men sizga 8 belgili <b>KOD</b> beraman\n" +
+  "3️⃣ Doskada sayt → <i>Fayl Uzatish</i> → <i>✈️ Telegramdan</i> → kodni kiriting\n\n" +
+  "<b>💻 Kompyuterdan ulash</b>\n" +
+  "Saytda «Xona ochish» → QR ni skanerlang yoki sayt kodini shu yerga yozing.\n\n" +
+  "📎 Fayl hajmi 20 MB gacha · ⏳ Fayllar 24 soat saqlanadi\n" +
+  "Buyruqlar: /xona — kodim · /yangi — yangi kod · /id — ID";
 
 function roomMsg(code, created) {
-  return (created ? "🆕 Yangi xona ochildi.\n" : "🔑 Xonangiz:\n") +
-    "KOD: " + code + "\n\n" +
-    "Endi fayllarni shu yerga yuboring.\n" +
-    "Doskada: sayt → Fayl Uzatish → «✈️ Telegramdan» → shu kodni kiriting.\n" +
-    "Kod 24 soat amal qiladi.";
+  return (created ? "🆕 <b>Yangi xona ochildi</b>" : "🔑 <b>Xonangiz</b>") + "\n\n" +
+    "KOD:  <code>" + code + "</code>\n<i>(ustiga bossangiz nusxalanadi)</i>\n\n" +
+    "📤 Endi fayllarni shu yerga yuboring.\n" +
+    "🖥 Doskada: sayt → Fayl Uzatish → <b>✈️ Telegramdan</b> → kodni kiriting.\n" +
+    "⏳ Kod 24 soat amal qiladi.";
 }
 // chatga xona (kod) beradi; force=true bo'lsa har doim yangisini yaratadi
 async function ensureRoom(env, chat, force) {
@@ -122,18 +128,18 @@ async function onUpdate(env, upd) {
       if (res === 'auto') await say(env, chat, 'Avtomatik rejim: post kanalga yuborildi.');
       return;
     }
-    if (/^\/(xona|kod)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, false); await say(env, chat, roomMsg(r.code, r.created)); return; }
-    if (/^\/(yangi|new)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, true); await say(env, chat, roomMsg(r.code, true)); return; }
-    if (mm && !mm[1]) { const r = await ensureRoom(env, chat, false); await say(env, chat, HELP + "\n\n" + roomMsg(r.code, r.created)); return; }
+    if (/^\/(xona|kod)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, false); await sayH(env, chat, roomMsg(r.code, r.created), roomKb()); return; }
+    if (/^\/(yangi|new)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, true); await sayH(env, chat, roomMsg(r.code, true), roomKb()); return; }
+    if (mm && !mm[1]) { const r = await ensureRoom(env, chat, false); await sayH(env, chat, HELP + "\n\n━━━━━━━━━━\n" + roomMsg(r.code, r.created), roomKb()); return; }
     if (mm && mm[1]) code = mm[1].toUpperCase();
     else if (!mm && CODE_RE.test(t.toUpperCase())) code = t.toUpperCase();
     if (code) {
       if (!CODE_RE.test(code)) { await say(env, chat, "❌ Kod noto'g'ri. Saytdagi 8 belgili kodni tekshiring."); return; }
       await env.FAYL_KV.put('chat:' + chat, code, { expirationTtl: TTL });
-      await say(env, chat, "✅ Sayt bilan ulandi (kod: " + code + ").\nEndi slayd yoki boshqa faylni shu yerga yuboring.");
+      await sayH(env, chat, "✅ <b>Sayt bilan ulandi</b> (kod: <code>" + code + "</code>).\nEndi slayd yoki boshqa faylni shu yerga yuboring.");
       return;
     }
-    await say(env, chat, HELP);
+    await sayH(env, chat, HELP, roomKb());
     return;
   }
 
@@ -156,7 +162,7 @@ async function onUpdate(env, upd) {
   const item = { id: rid(), name: safeName(file.name), size: file.size, mime: file.mime, file_id: file.file_id, ts: Date.now() };
   items.push(item);
   await env.FAYL_KV.put('inbox:' + code, JSON.stringify(items.slice(-MAX_ITEMS)), { expirationTtl: TTL });
-  await say(env, chat, "✅ «" + item.name + "» yuborildi.\nKOD: " + code + (created ? "\n\nDoskada: sayt → Fayl Uzatish → «✈️ Telegramdan» → shu kodni kiriting (24 soat amal qiladi)." : ""));
+  await sayH(env, chat, "✅ <b>" + esc(item.name) + "</b> yuborildi\n🔑 KOD: <code>" + code + "</code>" + (created ? "\n\n🖥 Doskada: sayt → Fayl Uzatish → <b>✈️ Telegramdan</b> → shu kodni kiriting (24 soat amal qiladi)." : ""), roomKb());
 }
 
 async function webhook(req, env, ctx) {
@@ -204,7 +210,15 @@ async function setup(req, env) {
   const hook = url.origin + '/telegram/webhook';
   const r = await tg(env, 'setWebhook', { url: hook, secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'edited_message', 'callback_query'] });
   const me = await tg(env, 'getMe', {});
-  return json({ webhook: hook, setWebhook: r, bot: me && me.result && me.result.username });
+  const prof = {
+    commands: await tg(env, 'setMyCommands', { commands: [
+      { command: 'start', description: 'Boshlash va kod olish' }, { command: 'xona', description: 'Mening kodim' },
+      { command: 'yangi', description: 'Yangi kod ochish' }, { command: 'id', description: 'Telegram ID' }] }),
+    description: await tg(env, 'setMyDescription', { description: "Fayl Uzatish boti 📤\n\nTelefondagi slayd, PDF va rasmni smart doskaga yoki kompyuterga bir zumda yuboring.\n\n1) Faylni menga yuboring\n2) Bot bergan KODni saytga kiriting\n\nBoshlash uchun «Start» ni bosing." }),
+    short: await tg(env, 'setMyShortDescription', { short_description: 'Telefondan smart doskaga fayl yuborish: faylni yuboring, kodni saytga kiriting.' }),
+    menu: await tg(env, 'setChatMenuButton', { menu_button: { type: 'commands' } })
+  };
+  return json({ webhook: hook, setWebhook: r, bot: me && me.result && me.result.username, profile: Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, v && v.ok])) });
 }
 
 
@@ -215,7 +229,6 @@ const AI_MODEL = '@cf/zai-org/glm-4.7-flash';
 const WIKI = 'https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/';
 const RELEVANT = /uzbek|samarkand|bukhara|tashkent|khiva|kokand|fergana|timur|tamerlane|central asia|silk road|turkestan|transoxiana|khwarazm|khorezm|chagatai|genghis|mongol|babur|ulugh|avicenna|khwarizmi|biruni|farabi|bukhari|termez|shahrisabz|amu darya|syr darya|aral|turkic/i;
 
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function tashkentNow() { return new Date(Date.now() + 5 * 3600 * 1000); }
 
 async function fetchOnThisDay(kind, mm, dd) {
@@ -311,6 +324,12 @@ async function runPosting(env, kind) {
   return 'review';
 }
 async function onCallback(env, cq) {
+  if (cq.data === 'room' || cq.data === 'new') {
+    const chat = cq.message && cq.message.chat && cq.message.chat.id;
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+    if (chat) { const r = await ensureRoom(env, chat, cq.data === 'new'); await sayH(env, chat, roomMsg(r.code, r.created), roomKb()); }
+    return;
+  }
   const from = cq.from && String(cq.from.id);
   if (!env.OWNER_ID || from !== String(env.OWNER_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ruxsat yo\'q' }); return; }
   const [act, id] = String(cq.data || '').split(':');
