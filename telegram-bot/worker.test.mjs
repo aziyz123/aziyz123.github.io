@@ -73,6 +73,6 @@ let last=sent.at(-1);assert.equal(last.parse_mode,'HTML');assert.match(last.text
 await hook({callback_query:{id:'c',from:{id:30},data:'new',message:{chat:{id:30},message_id:1}}});
 assert.match(sent.at(-1).text,/Yangi xona/);
 await hook({message:{chat:{id:30,type:'private'},from:{id:30},document:{file_id:'Z',file_name:'a<b>.pdf',file_size:50}}});
-assert.match(sent.at(-1).text,/a&lt;b&gt;\.pdf/);
+assert.ok(sent.at(-1).text.includes('<b>a_b_.pdf</b>'));
 r=await w.fetch(new Request('https://w.dev/setup?key=sec_123'),env,ctx);const pj=await r.json();assert.ok(Object.values(pj.profile).every(Boolean));
 console.log('ALL WORKER TESTS PASSED');
