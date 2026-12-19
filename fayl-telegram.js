@@ -3,8 +3,8 @@
  * Sozlash: telegram-bot/README.md. Quyidagi ikki qiymatni to'ldiring (yoki sahifada window.FAYL_TG ni o'rnating).
  */
 window.FAYL_TG = Object.assign({
-  api: '',   // Worker manzili, masalan: 'https://fayl-uzatish-bot.mening-nomim.workers.dev'
-  bot: ''    // botning username'i @ belgisiz, masalan: 'fayl_uzatish_bot'
+  api: 'https://fayl-uzatish-bot.azizbektoshtemirov65.workers.dev',   // Worker manzili, masalan: 'https://fayl-uzatish-bot.mening-nomim.workers.dev'
+  bot: 'Aziyzkanali_bot'    // botning username'i @ belgisiz, masalan: 'fayl_uzatish_bot'
 }, window.FAYL_TG || {});
 
 (function () {

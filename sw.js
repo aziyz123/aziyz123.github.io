@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oquv-vositalari-v43';
+const CACHE_NAME = 'oquv-vositalari-v44';
 
 // Sayt fayllari (oflayn ochilishi uchun oldindan saqlanadi).
 const LOCAL_ASSETS = [
