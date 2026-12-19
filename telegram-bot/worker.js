@@ -233,8 +233,10 @@ const RELEVANT = /uzbek|samarkand|bukhara|tashkent|khiva|kokand|fergana|timur|ta
 
 function tashkentNow() { return new Date(Date.now() + 5 * 3600 * 1000); }
 
+const withTimeout = (p, ms, label) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(label + ' ' + Math.round(ms / 1000) + ' soniyada javob bermadi')), ms))]);
+
 async function fetchOnThisDay(kind, mm, dd) {
-  const r = await fetch(WIKI + kind + '/' + mm + '/' + dd, { headers: { 'User-Agent': 'FaylUzatishBot/1.0 (https://aziyz123.github.io)', 'Accept': 'application/json' } });
+  const r = await fetch(WIKI + kind + '/' + mm + '/' + dd, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'FaylUzatishBot/1.0 (https://aziyz123.github.io)', 'Accept': 'application/json' } });
   if (!r.ok) throw new Error('wiki ' + r.status);
   const j = await r.json();
   const arr = Array.isArray(j[kind]) ? j[kind] : [];
@@ -260,7 +262,13 @@ function pickItem(list, used, avoid) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-async function aiWrite(env, kind, it, d) {
+// reasoning'ni o'chirib (tezroq), vaqt chegarasi bilan; parametr qabul qilinmasa — oddiy chaqiruv
+async function aiRun(env, messages, max, temp, ms) {
+  const base = { messages, max_tokens: max, temperature: temp };
+  try { return await withTimeout(env.AI.run(AI_MODEL, Object.assign({ chat_template_kwargs: { enable_thinking: false } }, base)), ms, 'AI'); }
+  catch (e) { if (/soniyada/.test(e.message) || ms < 12000) throw e; return withTimeout(env.AI.run(AI_MODEL, base), Math.max(ms - 8000, 6000), 'AI'); }
+}
+async function aiWrite(env, kind, it, d, ms) {
   const when = d.day + '-' + MONTHS[d.month - 1];
   const sys = "Sen tarix kanali muharririsan. Faqat o'zbek tilida (lotin yozuvi), sodda va ravon, xatosiz yoz. FAQAT berilgan ma'lumotga tayan: o'zingdan sana, ism, raqam yoki fakt QO'SHMA. Ma'lumotda bo'lmagan narsani yozma.";
   const task = kind === 'births'
@@ -268,7 +276,7 @@ async function aiWrite(env, kind, it, d) {
     : "Quyidagi tarixiy voqea haqida qisqa post yoz (350–600 belgi). Birinchi gap: qaysi yilda nima bo'lgan.";
   const user = task + "\nSana: " + when + "\nYil: " + it.year + "\nMa'lumot (inglizcha): " + it.text + (it.extract ? "\nQo'shimcha (Vikipediya): " + it.extract.slice(0, 600) : '') +
     "\n\nQoidalar: 1–2 ta mos emoji; sarlavha va hashtag yozma; ro'yxat tuzma; oxirida savol yoki qiziq xulosa qo'shma. Faqat post matnini qaytar.";
-  const r = await env.AI.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.4 });
+  const r = await aiRun(env, [{ role: 'system', content: sys }, { role: 'user', content: user }], 1200, 0.4, ms);
   let t = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || '';
   t = String(t).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   return t;
@@ -296,12 +304,15 @@ async function buildPost(env, kind, avoid, diag) {
   if (!env.AI) { diag.push("AI binding topilmadi (Settings → Bindings → Workers AI, nomi: AI)"); return null; }
   const used = await getUsed(env);
   let tries = avoid ? avoid.slice() : [];
+  const t0 = Date.now(), BUDGET = 25000;
   for (let i = 0; i < 3; i++) {
+    const left = BUDGET - (Date.now() - t0);
+    if (left < 7000) { diag.push('Vaqt chegarasi tugadi (30 soniyalik limit)'); break; }
     const it = pickItem(list, used, tries);
     if (!it) break;
     tries.push(it.key);
     let body = '';
-    try { body = await aiWrite(env, kind, it, d); } catch (e) { console.log('ai error', e && e.message); diag.push('AI xato: ' + (e && e.message)); }
+    try { body = await aiWrite(env, kind, it, d, left - 1000); } catch (e) { console.log('ai error', e && e.message); diag.push('AI xato: ' + (e && e.message)); }
     if (validPost(body, it)) return { html: compose(kind, it, d, body), key: it.key, kind, tries };
     if (body) diag.push('AI matni rad etildi (uzunlik ' + body.length + ', yil ' + it.year + (body.includes(String(it.year)) ? ' bor' : ' YO\'Q') + '): ' + body.slice(0, 160));
   }
@@ -386,7 +397,7 @@ async function fbPost(env, path, data) {
 // ---------- 1) Kanalga qo'lda post ----------
 async function aiPolish(env, text) {
   const sys = "Sen kanal muharririsan. Matnni o'zbek tilida (lotin yozuvi) ravon, xatosiz va jozibador qilib qayta yoz. Ma'noni o'zgartirma, o'zingdan sana, ism yoki fakt QO'SHMA. Faqat tayyor matnni qaytar.";
-  const r = await env.AI.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: 900, temperature: 0.3 });
+  const r = await aiRun(env, [{ role: 'system', content: sys }, { role: 'user', content: text }], 1200, 0.3, 22000);
   let t = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || '';
   t = String(t).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   if (!t || t.length > 3500 || /[\u4e00-\u9fff\u0400-\u04ff]/.test(t)) return null;
