@@ -285,12 +285,15 @@ function compose(kind, it, d, body) {
   return '<b>' + esc(head) + '</b>\n\n' + esc(body) + src + '\n\n#tarix #tarixdabugun';
 }
 // bitta post tayyorlaydi (AI + tekshiruv); muvaffaqiyatsiz bo'lsa null
-async function buildPost(env, kind, avoid) {
+async function buildPost(env, kind, avoid, diag) {
+  diag = diag || [];
   const n = tashkentNow();
   const d = { month: n.getUTCMonth() + 1, day: n.getUTCDate() };
   const mm = String(d.month).padStart(2, '0'), dd = String(d.day).padStart(2, '0');
-  const list = (await fetchOnThisDay(kind, mm, dd)).map((e) => Object.assign(e, { key: itemKey(kind, e) }));
-  if (!list.length) return null;
+  let raw; try { raw = await fetchOnThisDay(kind, mm, dd); } catch (e) { diag.push('Vikipediya: ' + (e && e.message)); return null; }
+  const list = raw.map((e) => Object.assign(e, { key: itemKey(kind, e) }));
+  if (!list.length) { diag.push("Vikipediya bo'sh ro'yxat qaytardi"); return null; }
+  if (!env.AI) { diag.push("AI binding topilmadi (Settings → Bindings → Workers AI, nomi: AI)"); return null; }
   const used = await getUsed(env);
   let tries = avoid ? avoid.slice() : [];
   for (let i = 0; i < 3; i++) {
@@ -298,8 +301,9 @@ async function buildPost(env, kind, avoid) {
     if (!it) break;
     tries.push(it.key);
     let body = '';
-    try { body = await aiWrite(env, kind, it, d); } catch (e) { console.log('ai error', e && e.message); }
+    try { body = await aiWrite(env, kind, it, d); } catch (e) { console.log('ai error', e && e.message); diag.push('AI xato: ' + (e && e.message)); }
     if (validPost(body, it)) return { html: compose(kind, it, d, body), key: it.key, kind, tries };
+    if (body) diag.push('AI matni rad etildi (uzunlik ' + body.length + ', yil ' + it.year + (body.includes(String(it.year)) ? ' bor' : ' YO\'Q') + '): ' + body.slice(0, 160));
   }
   return null;
 }
@@ -314,9 +318,9 @@ async function offerToOwner(env, post) {
 }
 async function runPosting(env, kind) {
   if (!env.CHANNEL || !env.OWNER_ID) return 'CHANNEL yoki OWNER_ID sozlanmagan';
-  let post = null;
-  try { post = await buildPost(env, kind); } catch (e) { console.log('build error', e && e.message); }
-  if (!post) { await say(env, env.OWNER_ID, '⚠️ Bugungi post tayyorlanmadi (AI yoki Vikipediya xatosi). Keyinroq /test yuboring.'); return 'tayyorlanmadi'; }
+  let post = null; const diag = [];
+  try { post = await buildPost(env, kind, null, diag); } catch (e) { console.log('build error', e && e.message); diag.push('Kutilmagan xato: ' + (e && e.message)); }
+  if (!post) { await say(env, env.OWNER_ID, '⚠️ Bugungi post tayyorlanmadi.\nSabab: ' + (diag.join('\n') || 'noma\'lum').slice(0, 1500)); return 'tayyorlanmadi'; }
   if ((env.POST_MODE || 'review') === 'auto') {
     const r = await sendHtml(env, env.CHANNEL, post.html);
     if (r && r.ok) await addUsed(env, post.key); else await say(env, env.OWNER_ID, '⚠️ Kanalga yuborilmadi: ' + ((r && r.description) || 'xato') + "\nBot kanalda admin ekanini tekshiring.");
