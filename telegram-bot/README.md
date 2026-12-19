@@ -65,3 +65,8 @@ Shundan keyin sahifada «Xona ochish» bosilganda xona kodi ostida **«📨 Tele
 
 ## Tekshirish
 `curl https://<worker>/` → «ishlayapti». Webhook holati: `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` (tokenni faqat o'z kompyuteringizda ishlating).
+
+## Kanalga avtomatik «Tarixda bugun» postlari
+- Cron: `0 4 * * *` (Toshkent 09:00, voqea) va `0 16 * * *` (Toshkent 21:00, tavallud). Vikipediya «On this day» ma'lumoti → Workers AI o'zbekcha post → manba havolasi bilan.
+- O'zgaruvchilar: `CHANNEL` (@kanal), `OWNER_ID` (botga `/id` yozing), `POST_MODE` (`review` — egasi tasdiqlaydi; `auto` — to'g'ridan-to'g'ri). Binding: `AI` (Workers AI).
+- Buyruqlar (faqat egasi): `/test` (voqea), `/test2` (tavallud). Webhook'ni qayta ulang (`/setup`), `callback_query` qo'shildi.

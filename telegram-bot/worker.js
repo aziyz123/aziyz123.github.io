@@ -104,6 +104,7 @@ async function getInbox(env, code) {
 }
 
 async function onUpdate(env, upd) {
+  if (upd.callback_query) { await onCallback(env, upd.callback_query); return; }
   const m = upd.message || upd.edited_message;
   if (!m || !m.chat || m.chat.type !== 'private') return; // faqat shaxsiy chat
   const chat = m.chat.id;
@@ -113,6 +114,14 @@ async function onUpdate(env, upd) {
     const t = m.text.trim();
     const mm = t.match(/^\/start(?:@\w+)?(?:\s+(\S+))?$/i);
     let code = null;
+    if (/^\/id(?:@\w+)?$/i.test(t)) { await say(env, chat, 'Sizning Telegram ID: ' + (m.from ? m.from.id : chat)); return; }
+    if (/^\/test2?(?:@\w+)?$/i.test(t)) {
+      if (!env.OWNER_ID || String(m.from && m.from.id) !== String(env.OWNER_ID)) { await say(env, chat, "Bu buyruq faqat kanal egasi uchun."); return; }
+      await say(env, chat, '⏳ Post tayyorlanmoqda…');
+      const res = await runPosting(env, /2/.test(t) ? 'births' : 'events');
+      if (res === 'auto') await say(env, chat, 'Avtomatik rejim: post kanalga yuborildi.');
+      return;
+    }
     if (/^\/(xona|kod)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, false); await say(env, chat, roomMsg(r.code, r.created)); return; }
     if (/^\/(yangi|new)(?:@\w+)?$/i.test(t)) { const r = await ensureRoom(env, chat, true); await say(env, chat, roomMsg(r.code, true)); return; }
     if (mm && !mm[1]) { const r = await ensureRoom(env, chat, false); await say(env, chat, HELP + "\n\n" + roomMsg(r.code, r.created)); return; }
@@ -193,9 +202,135 @@ async function setup(req, env) {
   const url = new URL(req.url);
   if (!env.WEBHOOK_SECRET || !timingSafeEqual(url.searchParams.get('key') || '', env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 });
   const hook = url.origin + '/telegram/webhook';
-  const r = await tg(env, 'setWebhook', { url: hook, secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'edited_message'] });
+  const r = await tg(env, 'setWebhook', { url: hook, secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'edited_message', 'callback_query'] });
   const me = await tg(env, 'getMe', {});
   return json({ webhook: hook, setWebhook: r, bot: me && me.result && me.result.username });
+}
+
+
+// ===================== Kanalga avtomatik "Tarixda bugun" postlari =====================
+// Muhit: CHANNEL (masalan @byaziyz), OWNER_ID (sizning Telegram ID), POST_MODE ('review' yoki 'auto'), AI (Workers AI binding)
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const AI_MODEL = '@cf/zai-org/glm-4.7-flash';
+const WIKI = 'https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/';
+const RELEVANT = /uzbek|samarkand|bukhara|tashkent|khiva|kokand|fergana|timur|tamerlane|central asia|silk road|turkestan|transoxiana|khwarazm|khorezm|chagatai|genghis|mongol|babur|ulugh|avicenna|khwarizmi|biruni|farabi|bukhari|termez|shahrisabz|amu darya|syr darya|aral|turkic/i;
+
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function tashkentNow() { return new Date(Date.now() + 5 * 3600 * 1000); }
+
+async function fetchOnThisDay(kind, mm, dd) {
+  const r = await fetch(WIKI + kind + '/' + mm + '/' + dd, { headers: { 'User-Agent': 'FaylUzatishBot/1.0 (https://aziyz123.github.io)', 'Accept': 'application/json' } });
+  if (!r.ok) throw new Error('wiki ' + r.status);
+  const j = await r.json();
+  const arr = Array.isArray(j[kind]) ? j[kind] : [];
+  return arr.map((e) => {
+    const pg = (e.pages || [])[0] || {};
+    const url = pg.content_urls && pg.content_urls.desktop && pg.content_urls.desktop.page;
+    return { text: String(e.text || ''), year: e.year, title: pg.title || '', extract: pg.extract || '', url: url || '' };
+  }).filter((e) => e.text && e.year);
+}
+const itemKey = (kind, it) => kind + ':' + it.year + ':' + it.text.slice(0, 40);
+
+async function getUsed(env) { try { return JSON.parse((await env.FAYL_KV.get('used')) || '[]'); } catch (e) { return []; } }
+async function addUsed(env, key) {
+  const u = await getUsed(env);
+  if (!u.includes(key)) u.push(key);
+  await env.FAYL_KV.put('used', JSON.stringify(u.slice(-400)));
+}
+function pickItem(list, used, avoid) {
+  const fresh = list.filter((e) => !used.includes(e.key) && !(avoid || []).includes(e.key));
+  const pool = fresh.length ? fresh : list;
+  const rel = pool.filter((e) => RELEVANT.test(e.text + ' ' + e.title));
+  const arr = rel.length ? rel : pool;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+async function aiWrite(env, kind, it, d) {
+  const when = d.day + '-' + MONTHS[d.month - 1];
+  const sys = "Sen tarix kanali muharririsan. Faqat o'zbek tilida (lotin yozuvi), sodda va ravon, xatosiz yoz. FAQAT berilgan ma'lumotga tayan: o'zingdan sana, ism, raqam yoki fakt QO'SHMA. Ma'lumotda bo'lmagan narsani yozma.";
+  const task = kind === 'births'
+    ? "Quyidagi shaxs haqida qisqa post yoz (350–600 belgi). Birinchi gap: u qachon tug'ilgan va kim."
+    : "Quyidagi tarixiy voqea haqida qisqa post yoz (350–600 belgi). Birinchi gap: qaysi yilda nima bo'lgan.";
+  const user = task + "\nSana: " + when + "\nYil: " + it.year + "\nMa'lumot (inglizcha): " + it.text + (it.extract ? "\nQo'shimcha (Vikipediya): " + it.extract.slice(0, 600) : '') +
+    "\n\nQoidalar: 1–2 ta mos emoji; sarlavha va hashtag yozma; ro'yxat tuzma; oxirida savol yoki qiziq xulosa qo'shma. Faqat post matnini qaytar.";
+  const r = await env.AI.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.4 });
+  let t = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || '';
+  t = String(t).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  return t;
+}
+function validPost(t, it) {
+  if (!t || t.length < 120 || t.length > 1400) return false;
+  if (!t.includes(String(it.year))) return false;               // yil matnda bo'lishi shart
+  if (/[\u4e00-\u9fff\u0400-\u04ff]/.test(t)) return false;      // xitoycha / kirill belgilari chiqsa rad
+  return true;
+}
+function compose(kind, it, d, body) {
+  const head = (kind === 'births' ? '🎂 Tarixda bugun: tavallud — ' : '📜 Tarixda bugun — ') + d.day + '-' + MONTHS[d.month - 1];
+  const src = it.url ? '\n\n🔗 <a href="' + esc(it.url) + '">Manba: Vikipediya</a>' : '';
+  return '<b>' + esc(head) + '</b>\n\n' + esc(body) + src + '\n\n#tarix #tarixdabugun';
+}
+// bitta post tayyorlaydi (AI + tekshiruv); muvaffaqiyatsiz bo'lsa null
+async function buildPost(env, kind, avoid) {
+  const n = tashkentNow();
+  const d = { month: n.getUTCMonth() + 1, day: n.getUTCDate() };
+  const mm = String(d.month).padStart(2, '0'), dd = String(d.day).padStart(2, '0');
+  const list = (await fetchOnThisDay(kind, mm, dd)).map((e) => Object.assign(e, { key: itemKey(kind, e) }));
+  if (!list.length) return null;
+  const used = await getUsed(env);
+  let tries = avoid ? avoid.slice() : [];
+  for (let i = 0; i < 3; i++) {
+    const it = pickItem(list, used, tries);
+    if (!it) break;
+    tries.push(it.key);
+    let body = '';
+    try { body = await aiWrite(env, kind, it, d); } catch (e) { console.log('ai error', e && e.message); }
+    if (validPost(body, it)) return { html: compose(kind, it, d, body), key: it.key, kind, tries };
+  }
+  return null;
+}
+async function sendHtml(env, chat, html, extra) {
+  return tg(env, 'sendMessage', Object.assign({ chat_id: chat, text: html, parse_mode: 'HTML', disable_web_page_preview: false }, extra || {}));
+}
+async function offerToOwner(env, post) {
+  const id = rid();
+  await env.FAYL_KV.put('pend:' + id, JSON.stringify(post), { expirationTtl: 3 * 24 * 3600 });
+  const kb = { inline_keyboard: [[{ text: '✅ Kanalga chiqarish', callback_data: 'ok:' + id }], [{ text: '🔄 Boshqasini yoz', callback_data: 're:' + id }, { text: '❌ Rad etish', callback_data: 'no:' + id }]] };
+  await sendHtml(env, env.OWNER_ID, post.html, { reply_markup: kb });
+}
+async function runPosting(env, kind) {
+  if (!env.CHANNEL || !env.OWNER_ID) return 'CHANNEL yoki OWNER_ID sozlanmagan';
+  let post = null;
+  try { post = await buildPost(env, kind); } catch (e) { console.log('build error', e && e.message); }
+  if (!post) { await say(env, env.OWNER_ID, '⚠️ Bugungi post tayyorlanmadi (AI yoki Vikipediya xatosi). Keyinroq /test yuboring.'); return 'tayyorlanmadi'; }
+  if ((env.POST_MODE || 'review') === 'auto') {
+    const r = await sendHtml(env, env.CHANNEL, post.html);
+    if (r && r.ok) await addUsed(env, post.key); else await say(env, env.OWNER_ID, '⚠️ Kanalga yuborilmadi: ' + ((r && r.description) || 'xato') + "\nBot kanalda admin ekanini tekshiring.");
+    return 'auto';
+  }
+  await offerToOwner(env, post);
+  return 'review';
+}
+async function onCallback(env, cq) {
+  const from = cq.from && String(cq.from.id);
+  if (!env.OWNER_ID || from !== String(env.OWNER_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ruxsat yo\'q' }); return; }
+  const [act, id] = String(cq.data || '').split(':');
+  const raw = id && await env.FAYL_KV.get('pend:' + id);
+  const msg = cq.message || {};
+  if (!raw) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Eskirgan' }); return; }
+  const post = JSON.parse(raw);
+  const done = (t) => tg(env, 'editMessageReplyMarkup', { chat_id: msg.chat && msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: t, callback_data: 'x' }]] } });
+  if (act === 'ok') {
+    const r = await sendHtml(env, env.CHANNEL, post.html);
+    if (r && r.ok) { await addUsed(env, post.key); await env.FAYL_KV.delete('pend:' + id); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Kanalga chiqdi ✅' }); await done('✅ Chiqarildi'); }
+    else await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Xato: ' + ((r && r.description) || '?'), show_alert: true });
+  } else if (act === 'no') {
+    await env.FAYL_KV.delete('pend:' + id); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Rad etildi' }); await done('❌ Rad etildi');
+  } else if (act === 're') {
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Yangisi yozilmoqda…' });
+    let np = null; try { np = await buildPost(env, post.kind, post.tries); } catch (e) {}
+    await env.FAYL_KV.delete('pend:' + id); await done('🔄 Almashtirildi');
+    if (np) await offerToOwner(env, np); else await say(env, env.OWNER_ID, '⚠️ Boshqa post tayyorlanmadi.');
+  }
 }
 
 export default {
@@ -214,5 +349,10 @@ export default {
       return json({ error: 'server' }, 500, corsHeaders(req, env));
     }
     return new Response('not found', { status: 404 });
+  },
+  // Cron: "0 4 * * *" (Toshkent 09:00) — voqea; "0 16 * * *" (Toshkent 21:00) — tavallud
+  async scheduled(event, env, ctx) {
+    const kind = String(event.cron || '').trim().startsWith('0 16') ? 'births' : 'events';
+    ctx.waitUntil(runPosting(env, kind).catch((e) => console.log('cron error', e && e.message)));
   }
 };
