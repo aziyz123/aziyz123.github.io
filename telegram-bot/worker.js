@@ -83,6 +83,7 @@ const HELP =
   "<b>💻 Kompyuterdan ulash</b>\n" +
   "Saytda «Xona ochish» → QR ni skanerlang yoki sayt kodini shu yerga yozing.\n\n" +
   "📎 Fayl hajmi 20 MB gacha · ⏳ Fayllar 24 soat saqlanadi\n" +
+  "<b>🧰 Qo'shimcha</b>\n/jadval SINF — har kuni 07:00 da dars jadvali\n/bilim 123456 — Bilim Kechasi pulti\n\n" +
   "Buyruqlar: /xona — kodim · /yangi — yangi kod · /id — ID";
 
 function roomMsg(code, created) {
@@ -114,6 +115,7 @@ async function onUpdate(env, upd) {
   const m = upd.message || upd.edited_message;
   if (!m || !m.chat || m.chat.type !== 'private') return; // faqat shaxsiy chat
   const chat = m.chat.id;
+  if (await extraFlow(env, m, chat)) return;
 
   // --- matn: /start <KOD>, KOD, yordam ---
   if (typeof m.text === 'string') {
@@ -213,7 +215,7 @@ async function setup(req, env) {
   const prof = {
     commands: await tg(env, 'setMyCommands', { commands: [
       { command: 'start', description: 'Boshlash va kod olish' }, { command: 'xona', description: 'Mening kodim' },
-      { command: 'yangi', description: 'Yangi kod ochish' }, { command: 'id', description: 'Telegram ID' }] }),
+      { command: 'yangi', description: 'Yangi kod ochish' }, { command: 'jadval', description: 'Dars jadvali eslatmasi' }, { command: 'bilim', description: 'Bilim Kechasi pulti' }, { command: 'id', description: 'Telegram ID' }] }),
     description: await tg(env, 'setMyDescription', { description: "Fayl Uzatish boti 📤\n\nTelefondagi slayd, PDF va rasmni smart doskaga yoki kompyuterga bir zumda yuboring.\n\n1) Faylni menga yuboring\n2) Bot bergan KODni saytga kiriting\n\nBoshlash uchun «Start» ni bosing." }),
     short: await tg(env, 'setMyShortDescription', { short_description: 'Telefondan smart doskaga fayl yuborish: faylni yuboring, kodni saytga kiriting.' }),
     menu: await tg(env, 'setChatMenuButton', { menu_button: { type: 'commands' } })
@@ -330,6 +332,7 @@ async function onCallback(env, cq) {
     if (chat) { const r = await ensureRoom(env, chat, cq.data === 'new'); await sayH(env, chat, roomMsg(r.code, r.created), roomKb()); }
     return;
   }
+  if (String(cq.data || '').startsWith('bk:')) { await bkCallback(env, cq); return; }
   const from = cq.from && String(cq.from.id);
   if (!env.OWNER_ID || from !== String(env.OWNER_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ruxsat yo\'q' }); return; }
   const [act, id] = String(cq.data || '').split(':');
@@ -339,17 +342,207 @@ async function onCallback(env, cq) {
   const post = JSON.parse(raw);
   const done = (t) => tg(env, 'editMessageReplyMarkup', { chat_id: msg.chat && msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: t, callback_data: 'x' }]] } });
   if (act === 'ok') {
-    const r = await sendHtml(env, env.CHANNEL, post.html);
-    if (r && r.ok) { await addUsed(env, post.key); await env.FAYL_KV.delete('pend:' + id); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Kanalga chiqdi ✅' }); await done('✅ Chiqarildi'); }
+    const r = await publishPost(env, post);
+    if (r && r.ok) { if (post.key) await addUsed(env, post.key); await env.FAYL_KV.delete('pend:' + id); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Kanalga chiqdi ✅' }); await done('✅ Chiqarildi'); }
     else await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Xato: ' + ((r && r.description) || '?'), show_alert: true });
   } else if (act === 'no') {
     await env.FAYL_KV.delete('pend:' + id); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Rad etildi' }); await done('❌ Rad etildi');
+  } else if (act === 'ai') {
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'AI yozmoqda…' });
+    const plain = post.html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    let nt = null; try { nt = await aiPolish(env, plain); } catch (e) {}
+    if (!nt) { await say(env, msg.chat.id, '⚠️ AI yaxshilay olmadi. Asl matnni chiqarishingiz yoki /post bilan qayta yuborishingiz mumkin.'); return; }
+    await env.FAYL_KV.delete('pend:' + id); await done('✨ Yaxshilandi');
+    await offerManual(env, msg.chat.id, { html: esc(nt), photo: post.photo || null, kind: 'manual' });
   } else if (act === 're') {
     await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Yangisi yozilmoqda…' });
     let np = null; try { np = await buildPost(env, post.kind, post.tries); } catch (e) {}
     await env.FAYL_KV.delete('pend:' + id); await done('🔄 Almashtirildi');
     if (np) await offerToOwner(env, np); else await say(env, env.OWNER_ID, '⚠️ Boshqa post tayyorlanmadi.');
   }
+}
+
+// ===================== Boshqaruv: qo'lda post, Bilim Kechasi, jadval, buyurtma =====================
+// Qo'shimcha muhit (ixtiyoriy): FIREBASE_URL (standart: osonvakerak-default-rtdb)
+const FB_DEFAULT = 'https://osonvakerak-default-rtdb.firebaseio.com';
+const isOwner = (env, m) => !!env.OWNER_ID && String(m.from && m.from.id) === String(env.OWNER_ID);
+const todayKey = () => tashkentNow().toISOString().slice(0, 10);
+
+async function fbGet(env, path) {
+  const r = await fetch((env.FIREBASE_URL || FB_DEFAULT) + '/' + path + '.json');
+  if (!r.ok) throw new Error('Firebase ' + r.status);
+  return r.json();
+}
+async function fbPost(env, path, data) {
+  const r = await fetch((env.FIREBASE_URL || FB_DEFAULT) + '/' + path + '.json', { method: 'POST', body: JSON.stringify(data) });
+  if (!r.ok) throw new Error('Firebase ' + r.status);
+  return r.json();
+}
+
+// ---------- 1) Kanalga qo'lda post ----------
+async function aiPolish(env, text) {
+  const sys = "Sen kanal muharririsan. Matnni o'zbek tilida (lotin yozuvi) ravon, xatosiz va jozibador qilib qayta yoz. Ma'noni o'zgartirma, o'zingdan sana, ism yoki fakt QO'SHMA. Faqat tayyor matnni qaytar.";
+  const r = await env.AI.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: 900, temperature: 0.3 });
+  let t = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || '';
+  t = String(t).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  if (!t || t.length > 3500 || /[\u4e00-\u9fff\u0400-\u04ff]/.test(t)) return null;
+  return t;
+}
+async function offerManual(env, chat, post) {
+  const id = rid();
+  await env.FAYL_KV.put('pend:' + id, JSON.stringify(post), { expirationTtl: 3 * 24 * 3600 });
+  const kb = { inline_keyboard: [[{ text: '✅ Kanalga chiqarish', callback_data: 'ok:' + id }], [{ text: '✨ AI bilan yaxshila', callback_data: 'ai:' + id }, { text: '❌ Rad etish', callback_data: 'no:' + id }]] };
+  const head = '👀 <b>Ko\'rib chiqing</b> (kanalga hali chiqmagan):\n\n';
+  if (post.photo) await tg(env, 'sendPhoto', { chat_id: chat, photo: post.photo, caption: (head + post.html).slice(0, 1024), parse_mode: 'HTML', reply_markup: kb });
+  else await sayH(env, chat, head + post.html, kb);
+}
+async function publishPost(env, post) {
+  if (post.photo) {
+    if (post.html.length <= 1024) return tg(env, 'sendPhoto', { chat_id: env.CHANNEL, photo: post.photo, caption: post.html, parse_mode: 'HTML' });
+    const r = await tg(env, 'sendPhoto', { chat_id: env.CHANNEL, photo: post.photo });
+    if (!(r && r.ok)) return r;
+  }
+  return sendHtml(env, env.CHANNEL, post.html);
+}
+
+// ---------- 2) Bilim Kechasi pulti ----------
+const BK_RE = /^\d{6}$/;
+function bkRender(s) {
+  if (!s) return { text: '⏳ Taxta holati hali kelmadi.', kb: [] };
+  let t = '🎮 <b>Bilim Kechasi</b> — ' + esc(s.rt || '') + '\n';
+  (s.teams || []).forEach((x, i) => { t += (i === s.turn ? '▶️ ' : '▫️ ') + esc(x.n) + ': <b>' + x.s + '</b>\n'; });
+  const kb = [];
+  if (s.end) {
+    t += '\n🏁 Raund tugadi' + (s.end.w ? ' — g\'olib: <b>' + esc(s.end.w) + '</b>' : '');
+    kb.push([{ text: s.end.last ? '🏆 Yakunlash' : '➡️ Keyingi raund', callback_data: s.end.last ? 'bk:finish' : 'bk:next' }]);
+  } else if (s.card && s.card.t === 'q') {
+    const c = s.card;
+    t += '\n❓ ' + esc(c.q) + '\n';
+    if (c.mc) c.o.forEach((o, i) => { t += 'ABCD'[i] + ') ' + esc(o) + (c.rev && i === c.c ? ' ✅' : '') + '\n'; });
+    if (c.rev) { if (!c.mc && c.a) t += '\n💡 Javob: <b>' + esc(c.a) + '</b>'; kb.push([{ text: '✅ To\'g\'ri', callback_data: 'bk:correct' }, { text: '❌ Noto\'g\'ri', callback_data: 'bk:wrong' }]); }
+    else kb.push([{ text: '👁 Javobni ko\'rsat', callback_data: 'bk:reveal' }, { text: '⏭ O\'tkazish', callback_data: 'bk:skip' }]);
+  } else if (s.card && s.card.t === 's') {
+    t += '\n🎁 <b>' + esc(s.card.title) + '</b>\n' + esc(s.card.desc);
+    if (s.card.targets && s.card.targets.length) kb.push(s.card.targets.map((n, i) => ({ text: n, callback_data: 'bk:steal:' + i })));
+    else if (s.card.ack) kb.push([{ text: '👍 Tushunarli', callback_data: 'bk:ack' }]);
+  } else {
+    t += '\nKatak tanlang:';
+    const open = (s.tiles || []).filter((x) => !x.u).map((x) => ({ text: String(x.n), callback_data: 'bk:pick:' + x.n }));
+    for (let i = 0; i < open.length; i += 6) kb.push(open.slice(i, i + 6));
+  }
+  kb.push([{ text: '🔄 Yangilash', callback_data: 'bk:r' }]);
+  return { text: t.slice(0, 3900), kb };
+}
+async function bkState(env, code) {
+  const v = await fbGet(env, 'rooms/' + code + '/remote/state');
+  if (!v || !v.j) return null;
+  try { return JSON.parse(v.j); } catch (e) { return null; }
+}
+async function bkShow(env, chat, msgId) {
+  const code = await env.FAYL_KV.get('bk:' + chat);
+  if (!code) { await say(env, chat, "Avval taxta kodini yuboring: /bilim 123456"); return; }
+  let s; try { s = await bkState(env, code); } catch (e) { await say(env, chat, '⚠️ Firebase javob bermadi (' + e.message + "). Ma'lumotlar bazasi qoidalari ruxsat bermayotgan bo'lishi mumkin."); return; }
+  const v = bkRender(s);
+  const body = { chat_id: chat, text: v.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: v.kb } };
+  if (msgId) await tg(env, 'editMessageText', Object.assign(body, { message_id: msgId })); else await tg(env, 'sendMessage', body);
+}
+const BK_CMDS = new Set(['reveal', 'correct', 'wrong', 'skip', 'ack', 'next', 'finish']);
+async function bkCallback(env, cq) {
+  const chat = cq.message && cq.message.chat && cq.message.chat.id, msgId = cq.message && cq.message.message_id;
+  const [, act, arg] = String(cq.data).split(':');
+  await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+  if (!chat) return;
+  if (act !== 'r') {
+    const code = await env.FAYL_KV.get('bk:' + chat);
+    if (!code) { await say(env, chat, 'Avval: /bilim 123456'); return; }
+    const cmd = { c: act, t: Date.now() };
+    if (act === 'pick') { cmd.n = +arg; } else if (act === 'steal') { cmd.i = +arg; } else if (!BK_CMDS.has(act)) return;
+    try { await fbPost(env, 'rooms/' + code + '/remote/cmd', cmd); } catch (e) { await say(env, chat, '⚠️ Buyruq yuborilmadi: ' + e.message); return; }
+    await new Promise((r) => setTimeout(r, 1500)); // taxta holatni qayta yuborishi uchun
+  }
+  await bkShow(env, chat, msgId);
+}
+
+// ---------- 3) Dars jadvali eslatmasi ----------
+const CLASS_RE = /^[A-Za-z0-9_-]{2,40}$/;
+function jadvalText(code, date, days) {
+  const items = Object.values(days || {}).filter((x) => x && typeof x === 'object').sort((a, b) => (+a.periodNum || 0) - (+b.periodNum || 0));
+  if (!items.length) return null;
+  let t = '📅 <b>' + esc(code) + ' — ' + date + '</b>\n';
+  items.forEach((x) => {
+    t += '\n<b>' + esc(x.periodNum || '•') + '-dars</b> · ' + esc(x.subject || '');
+    if (x.topic) t += '\n   📘 ' + esc(x.topic);
+    if (x.info) t += '\n   📝 ' + esc(x.info);
+    if (x.link && /^https?:\/\//i.test(x.link)) t += '\n   🔗 ' + esc(x.link);
+  });
+  return t.slice(0, 3900);
+}
+async function jadvalSend(env, chat, code, silentIfEmpty) {
+  const date = todayKey();
+  let days; try { days = await fbGet(env, 'schedules/' + code + '/days/' + date); } catch (e) { if (!silentIfEmpty) await say(env, chat, '⚠️ Firebase javob bermadi (' + e.message + ').'); return; }
+  const t = jadvalText(code, date, days);
+  if (t) await sayH(env, chat, t); else if (!silentIfEmpty) await say(env, chat, 'Bugun (' + date + ") uchun «" + code + "» sinfida dars yozilmagan.");
+}
+async function runReminders(env) {
+  let cursor; const keys = [];
+  do { const l = await env.FAYL_KV.list({ prefix: 'sched:', cursor }); l.keys.forEach((k) => keys.push(k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  for (const k of keys.slice(0, 100)) { const code = await env.FAYL_KV.get(k); if (code) await jadvalSend(env, k.slice(6), code, true); }
+}
+
+// ---------- 4) Mavzu buyurtmasi ----------
+async function getOrders(env) { try { return JSON.parse((await env.FAYL_KV.get('orders')) || '[]'); } catch (e) { return []; } }
+
+// buyruqlarni qayta ishlaydi; true qaytarsa — update tugadi
+async function extraFlow(env, m, chat) {
+  const owner = isOwner(env, m);
+  const t = typeof m.text === 'string' ? m.text.trim() : '';
+  const cmd = (re) => t.match(re);
+  // --- hamma uchun ---
+  let x;
+  if ((x = cmd(/^\/bilim(?:@\w+)?(?:\s+(\d{6}))?$/i))) {
+    if (x[1]) await env.FAYL_KV.put('bk:' + chat, x[1], { expirationTtl: 12 * 3600 });
+    await bkShow(env, chat); return true;
+  }
+  if (/^\/bilim(?:@\w+)?\s+\S+/i.test(t)) { await say(env, chat, "Taxta kodi 6 ta raqam. Masalan: /bilim 123456"); return true; }
+  if ((x = cmd(/^\/jadval(?:@\w+)?(?:\s+(\S+))?$/i))) {
+    let code = x[1];
+    if (code && !CLASS_RE.test(code)) { await say(env, chat, "Sinf kodi noto'g'ri."); return true; }
+    if (code) { await env.FAYL_KV.put('sched:' + chat, code); await sayH(env, chat, "✅ Har kuni ertalab soat 07:00 da <b>" + esc(code) + "</b> sinfining jadvali shu yerga keladi. O'chirish: /jadvalstop"); }
+    else code = await env.FAYL_KV.get('sched:' + chat);
+    if (!code) { await say(env, chat, "Sinf kodini yozing: /jadval SINFKODI"); return true; }
+    await jadvalSend(env, chat, code, false); return true;
+  }
+  if (/^\/jadvalstop(?:@\w+)?$/i.test(t)) { await env.FAYL_KV.delete('sched:' + chat); await say(env, chat, "Eslatma o'chirildi."); return true; }
+  // --- faqat egasi uchun ---
+  if (!owner) {
+    if (/^\/(post|mavzu|mavzular|mavzutoza)(?:@\w+)?(\s|$)/i.test(t)) { await say(env, chat, 'Bu buyruq faqat bot egasi uchun.'); return true; }
+    return false;
+  }
+  if ((x = cmd(/^\/mavzu(?:@\w+)?\s+([\s\S]+)$/i))) {
+    const o = await getOrders(env); o.push({ text: x[1].slice(0, 500), ts: Date.now() });
+    await env.FAYL_KV.put('orders', JSON.stringify(o.slice(-50)));
+    await say(env, chat, '📝 Buyurtma saqlandi (' + o.length + ' ta). Ro\'yxat: /mavzular'); return true;
+  }
+  if (/^\/mavzular(?:@\w+)?$/i.test(t)) {
+    const o = await getOrders(env);
+    await sayH(env, chat, o.length ? '📚 <b>Mavzu buyurtmalari</b>\n\n' + o.map((e, i) => (i + 1) + '. ' + esc(e.text)).join('\n') + '\n\nBu ro\'yxatni Claudega yuboring — slayd, test va krossvord tayyorlanadi. Tozalash: /mavzutoza' : "Buyurtma yo'q. Yozing: /mavzu Mavzu nomi"); return true;
+  }
+  if (/^\/mavzutoza(?:@\w+)?$/i.test(t)) { await env.FAYL_KV.delete('orders'); await say(env, chat, 'Ro\'yxat tozalandi.'); return true; }
+  if ((x = cmd(/^\/post(?:@\w+)?(?:\s+([\s\S]+))?$/i))) {
+    if (!env.CHANNEL) { await say(env, chat, 'CHANNEL sozlanmagan.'); return true; }
+    if (x[1]) { await offerManual(env, chat, { html: esc(x[1]), kind: 'manual' }); return true; }
+    await env.FAYL_KV.put('st:' + chat, 'post', { expirationTtl: 600 });
+    await say(env, chat, "✍️ Post matnini (yoki rasm + izoh) yuboring. Bekor qilish: /bekor"); return true;
+  }
+  if (/^\/bekor(?:@\w+)?$/i.test(t)) { await env.FAYL_KV.delete('st:' + chat); await say(env, chat, 'Bekor qilindi.'); return true; }
+  if (!t.startsWith('/') && (await env.FAYL_KV.get('st:' + chat)) === 'post') {
+    const text = t || (m.caption || '').trim();
+    const photo = Array.isArray(m.photo) && m.photo.length ? m.photo[m.photo.length - 1].file_id : null;
+    if (!text && !photo) return false;
+    await env.FAYL_KV.delete('st:' + chat);
+    await offerManual(env, chat, { html: esc(text), photo, kind: 'manual' }); return true;
+  }
+  return false;
 }
 
 export default {
@@ -371,6 +564,7 @@ export default {
   },
   // Cron: "0 4 * * *" (Toshkent 09:00) — voqea; "0 16 * * *" (Toshkent 21:00) — tavallud
   async scheduled(event, env, ctx) {
+    if (String(event.cron || '').trim().startsWith('0 2')) { ctx.waitUntil(runReminders(env).catch((e) => console.log('rem error', e && e.message))); return; }
     const kind = String(event.cron || '').trim().startsWith('0 16') ? 'births' : 'events';
     ctx.waitUntil(runPosting(env, kind).catch((e) => console.log('cron error', e && e.message)));
   }

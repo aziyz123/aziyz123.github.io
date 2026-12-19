@@ -70,3 +70,11 @@ Shundan keyin sahifada «Xona ochish» bosilganda xona kodi ostida **«📨 Tele
 - Cron: `0 4 * * *` (Toshkent 09:00, voqea) va `0 16 * * *` (Toshkent 21:00, tavallud). Vikipediya «On this day» ma'lumoti → Workers AI o'zbekcha post → manba havolasi bilan.
 - O'zgaruvchilar: `CHANNEL` (@kanal), `OWNER_ID` (botga `/id` yozing), `POST_MODE` (`review` — egasi tasdiqlaydi; `auto` — to'g'ridan-to'g'ri). Binding: `AI` (Workers AI).
 - Buyruqlar (faqat egasi): `/test` (voqea), `/test2` (tavallud). Webhook'ni qayta ulang (`/setup`), `callback_query` qo'shildi.
+
+## Boshqaruv buyruqlari
+- `/post` (yoki `/post matn`) — kanalga qo'lda post: matn yoki rasm+izoh yuboring → ko'rib chiqish → ✅ chiqarish / ✨ AI bilan yaxshilash / ❌. Faqat egasi (OWNER_ID).
+- `/bilim 123456` — Bilim Kechasi taxtasini (6 xonali kod) Firebase orqali boshqarish. Taxta sahifasida «📱 Telefon pulti» ochiq bo'lishi kerak.
+- `/jadval SINF` — har kuni 07:00 (Toshkent) Dars jadvali eslatmasi; `/jadvalstop` — o'chirish. Cron: `0 2 * * *`.
+- `/mavzu matn`, `/mavzular`, `/mavzutoza` — mavzu buyurtmalari ro'yxati (faqat egasi).
+- Ixtiyoriy muhit o'zgaruvchisi: `FIREBASE_URL` (standart: osonvakerak-default-rtdb).
+Testlar: `node extra.test.mjs`.
