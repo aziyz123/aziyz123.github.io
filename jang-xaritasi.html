@@ -51,6 +51,7 @@
           <button id="recBtn" class="alt">⏺ Videoga yozib olish</button>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sndOn" checked> 🔊 Ovoz</label>
           <select id="mapStyle" style="width:auto"><option value="nat">🌿 Tabiiy xarita</option><option value="parch">📜 Eski pergament</option></select>
+          <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cineOn" checked> 🎬 Kino rejimi</label>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="liteOn"> ⚡ Yengil rejim</label>
           <select id="fmt" style="width:auto"><option value="v">Vertikal (Shorts/Telegram)</option><option value="h">Gorizontal (doska/proyektor)</option></select>
         </div>
@@ -505,11 +506,11 @@ function render(tm){
   let k = stateAt(tm);
   let cam, groupsNow = {};
   const first = sts[0], last = sts[sts.length - 1];
-  if(k === -1){ cam = [50, 50, 0.75]; model.order.forEach(id => groupsNow[id] = first.from[id]); }
-  else if(k === sts.length){ cam = last.cam; model.order.forEach(id => groupsNow[id] = last.to[id]); }
+  if(k === -1){ cam = (window.JV && JV.cine) ? JV.introCam(tm, first.cam) : [50, 50, 0.75]; model.order.forEach(id => groupsNow[id] = first.from[id]); }
+  else if(k === sts.length){ cam = (window.JV && JV.cine) ? JV.outroCam(tm - model.outro.t0, last.cam) : last.cam; model.order.forEach(id => groupsNow[id] = last.to[id]); }
   else {
     const s = sts[k], p = Math.min(1, (tm - s.t0) / (s.t1 - s.t0)), e = ease(Math.min(1, p * 1.25));
-    const prevCam = k ? sts[k - 1].cam : [50, 50, 0.75];
+    const prevCam = k ? sts[k - 1].cam : ((window.JV && JV.cine) ? sts[0].cam : [50, 50, 0.75]);
     const ce = ease(Math.min(1, p * 1.5));
     cam = [lerp(prevCam[0], s.cam[0], ce), lerp(prevCam[1], s.cam[1], ce), lerp(prevCam[2] || 1, s.cam[2] || 1, ce) * (1 + .05 * p)];
     if(Object.keys(s.to).some(id => s.to[id].alive < s.from[id].alive - .1) && p > .25 && p < .9){ const am = .35 * Math.sin(Math.PI * (p - .25) / .65); cam[0] += Math.sin(tm * 37) * am; cam[1] += Math.cos(tm * 29) * am; }
@@ -576,9 +577,10 @@ function render(tm){
   if(window.JV) JV.arrows(tm, v, groupsNow, k, r);
   // yozuvlar
   drawOverlay(tm, k, groupsNow, v);
+  if(window.JV) JV.post(tm, k, groupsNow, v);
 }
 function drawOverlay(tm, k, gn, v){
-  const W = cv.width, H = cv.height, sc = model.sc, u = W / 540;
+  const W = cv.width, H = cv.height, sc = model.sc, u = Math.min(W / 540, H / 960);
   const topic = topicOverride || sc.topic || '';
   if(topic) pill(topic, W / 2, 62 * u, 24 * u);
   const sts = model.stages;
@@ -665,7 +667,7 @@ function drawOverlay(tm, k, gn, v){
   // bosqich matni
   let text = '';
   if(k >= 0 && k < sts.length) text = sts[k].text;
-  else if(k === sts.length) text = sc.result || '';
+  else if(k === sts.length) text = (window.JV && JV.cine) ? '' : (sc.result || '');
   if(text){
     const s = k >= 0 && k < sts.length ? sts[k] : model.outro;
     const p = Math.min(1, (tm - s.t0) / .5);
@@ -745,13 +747,14 @@ function audTick(dt){
   if(FX.volley && A.volley <= 0){ A.volley = 1.2 + Math.random() * 1.2; SFX.volley(); }
   if(FX.clash && A.clash <= 0){ A.clash = .16 + Math.random() * .25; SFX.clash(); }
   if(FX.hoof && A.hoof <= 0){ A.hoof = .2; SFX.hoof(); }
+  if(window.JV) JV.audio(dt, k);
 }
 function audPause(on){ if(Aud.ac){ try{ on ? Aud.ac.suspend() : Aud.ac.resume(); }catch(e){} } }
 
 function frame(ts){
   if(!playing){ return; }
   const dt = Math.min(.1, (ts - lastTs) / 1000); lastTs = ts;
-  t += dt;
+  t += dt * (window.JV ? JV.timeScale(t) : 1);
   if(t >= model.total){ t = model.total; playing = false; $('playBtn').textContent = '▶ Qayta'; if(recorder) stopRec(); }
   render(t); audTick(dt); $('seek').value = Math.round(t / model.total * 1000);
   if(!playing) audPause(true);
@@ -861,7 +864,7 @@ QOIDALAR:
 
 $('scn').value = JSON.stringify(DEMO, null, 1); loadScenario($('scn').value);
 </script>
-<script src="jang-vis.js?v=1"></script>
+<script src="jang-vis.js?v=3"></script>
 <script src="theme.js"></script>
 </body>
 </html>

@@ -261,17 +261,167 @@
     ctx.restore();
   };
 
+  // =====================================================================
+  // 2-bosqich: kino tili (kamera, sekinlashtirish, kartochkalar) va ovoz
+  // =====================================================================
+  JV.cine = true;
+  function clamp(x){ return Math.max(0, Math.min(1, x)); }
+  function easeIO(x){ x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function mix(a, b, k){ return a + (b - a) * k; }
+
+  // kirish: butun maydondan birinchi bosqich kadriga yaqinlashish
+  JV.introCam = function(tm, c1){
+    var p = easeIO(tm / (model.intro ? model.intro.t1 : 4));
+    return [mix(50, c1[0], p), mix(50, c1[1], p), mix(.55, c1[2] || 1, p)];
+  };
+  // yakun: kamera asta uzoqlashadi
+  JV.outroCam = function(age, c){
+    var p = easeIO(age / 5), z = (c[2] || 1) * 1.05;
+    return [mix(c[0], 50, p * .8), mix(c[1], 50, p * .8), mix(z, .78, p)];
+  };
+
+  // jangning burilish nuqtasi: eng katta talafot yoki tomon almashishi bor bosqich
+  function climax(){
+    if(model._jvC !== undefined) return model._jvC;
+    var best = -1, bs = 0;
+    model.stages.forEach(function(s, i){
+      var sc = 0;
+      model.order.forEach(function(id){ var a = s.from[id], b = s.to[id]; if(!a || !b) return; var g = model.groups[id]; sc += Math.max(0, a.alive - b.alive) * (+g.count || 1); if(a.side !== b.side) sc += (+g.count || 1) * 1.5; });
+      if(sc > bs){ bs = sc; best = i; }
+    });
+    return model._jvC = (model.stages.length > 2 ? best : -1);
+  }
+  function bump(tm){
+    if(!model || !JV.cine) return 0;
+    var k = stateAt(tm), c = climax(); if(k < 0 || k !== c) return 0;
+    var s = model.stages[k], p = (tm - s.t0) / (s.t1 - s.t0);
+    return p > .28 && p < .72 ? Math.sin(Math.PI * (p - .28) / .44) : 0;
+  }
+  JV.timeScale = function(tm){ return 1 - .55 * bump(tm); };
+
+  var NUM = ['', 'BIRINCHI', 'IKKINCHI', 'UCHINCHI', "TO'RTINCHI", 'BESHINCHI', 'OLTINCHI', 'YETTINCHI', 'SAKKIZINCHI', "TO'QQIZINCHI", "O'NINCHI"];
+  function fmtN(n){ return n >= 1000 ? '~' + Math.round(n / 1000) + ' ming' : '~' + Math.round(n / 10) * 10; }
+  function strength(sc, final){
+    var tot = [0, 0], now = [0, 0], last = model.stages[model.stages.length - 1];
+    model.order.forEach(function(id){ var g = model.groups[id]; if(g.kind === 'top' || g.kind === 'fil') return; var st = last.to[id]; tot[g.side0] += g.count; if(st) now[st.side] += g.count * st.alive; });
+    var defect = []; model.order.forEach(function(id){ var g = model.groups[id], st = last.to[id]; if(st && st.side !== g.side0 && st.alive > .05) defect.push(g.name.replace(/\s*\(.*\)\s*/, '')); });
+    return { tot: tot, now: now, defect: defect };
+  }
+
+  // ekran ustidan: sekinlashtirish vignetkasi, bosqich lavhasi, yakuniy kartochka
+  JV.post = function(tm, k, gn, v){
+    if(!JV.cine) return;
+    var W = cv.width, H = cv.height, sc = model.sc, sts = model.stages, u = Math.min(W / 540, H / 960);
+    // sekinlashtirish vignetkasi
+    var b = bump(tm);
+    if(b > .01){
+      var g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.max(W, H) * .7);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(60,0,0,' + (.5 * b) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.globalAlpha = b; ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(0, 0, W, 16 * u * b); ctx.fillRect(0, H - 16 * u * b, W, 16 * u * b); ctx.restore();
+    }
+    // bosqich lavhasi
+    if(k >= 0 && k < sts.length && sts.length > 1){
+      var age = tm - sts[k].t0;
+      if(age < 1.7){
+        var a = Math.min(1, age / .3) * (age < 1.1 ? 1 : (1.7 - age) / .6), slide = (1 - easeIO(age / .5)) * 40 * u;
+        ctx.save(); ctx.globalAlpha = a * .95; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var cy = H * .41 + slide * .2, lab = (NUM[k + 1] || (k + 1) + '-') + ' BOSQICH';
+        ctx.font = '800 ' + 30 * u + 'px "Archivo Black",Impact,Arial'; var tw = ctx.measureText(lab).width + 60 * u;
+        ctx.fillStyle = 'rgba(12,9,4,.7)'; ctx.fillRect(W / 2 - tw / 2 - slide, cy - 26 * u, tw, 52 * u);
+        ctx.fillStyle = '#E8A33D'; ctx.fillRect(W / 2 - tw / 2 - slide, cy - 26 * u, 5 * u, 52 * u);
+        ctx.fillStyle = '#fff'; ctx.fillText(lab, W / 2 - slide, cy + 2 * u);
+        ctx.restore();
+      }
+    }
+    // yakuniy kartochka
+    if(k === sts.length){
+      var ag = tm - model.outro.t0, al = clamp((ag - .5) / .9);
+      if(al > 0){
+        var s2 = strength(sc), M = Math.max(s2.tot[0], s2.tot[1], s2.now[0], s2.now[1], 1);
+        ctx.save(); ctx.globalAlpha = al;
+        ctx.fillStyle = 'rgba(10,8,4,.88)'; ctx.fillRect(0, 0, W, H);
+        var cw = Math.min(W - 40 * u, 480 * u), cx = W / 2 - cw / 2, y = H * .5 - 270 * u;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#E8A33D'; ctx.font = '800 ' + 22 * u + 'px "Archivo Black",Impact,Arial'; ctx.fillText('N A T I J A', W / 2, y + 12 * u);
+        ctx.fillStyle = '#fff'; ctx.font = '800 ' + 28 * u + 'px "Archivo Black",Impact,Arial';
+        var tt = sc.title || '', fs = 28 * u; while(ctx.measureText(tt).width > cw && fs > 14 * u){ fs -= 2 * u; ctx.font = '800 ' + fs + 'px "Archivo Black",Impact,Arial'; }
+        ctx.fillText(tt, W / 2, y + 52 * u);
+        if(sc.year){ ctx.fillStyle = '#d9d2c0'; ctx.font = '600 ' + 18 * u + 'px Arial'; ctx.fillText(sc.year, W / 2, y + 84 * u); }
+        // natija matni
+        ctx.font = '600 ' + 19 * u + 'px Inter,Arial'; ctx.fillStyle = '#fff';
+        var ls = wrap(sc.result || '', cw - 20 * u), ly = y + 124 * u; ls.slice(0, 5).forEach(function(l, i){ ctx.fillText(l, W / 2, ly + i * 26 * u); });
+        // kuchlar
+        var by = ly + Math.min(5, ls.length) * 26 * u + 34 * u;
+        [0, 1].forEach(function(i){
+          var side = sc.sides[i], yy = by + i * 74 * u, w0 = cw * s2.tot[i] / M, w1 = cw * s2.now[i] / M, loss = s2.tot[i] ? Math.round((1 - s2.now[i] / s2.tot[i]) * 100) : 0;
+          ctx.textAlign = 'left'; ctx.fillStyle = side.color; ctx.font = '800 ' + 17 * u + 'px Arial'; ctx.fillText(side.name, cx, yy);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = '600 ' + 15 * u + 'px Arial'; ctx.fillText(fmtN(s2.tot[i]) + '  →  ' + fmtN(s2.now[i]) + '  (' + (loss < 0 ? '+' + (-loss) : '−' + loss) + '%)', cx + cw, yy);
+          ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(cx, yy + 14 * u, w0, 16 * u);
+          ctx.fillStyle = side.color; ctx.fillRect(cx, yy + 14 * u, w1 * clamp((ag - 1.1) / 1.2), 16 * u);
+        });
+        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.font = '500 ' + 13 * u + 'px Arial';
+        var nt = wrap((s2.defect.length ? "Eslatma: «" + s2.defect.join(', ') + "» jang davomida tomon almashtirgan, shu sababli oxirgi sonlar o'zgargan. " : '') + (sc.note ? sc.note : 'Raqamlar taxminiy: manbalarda farq qiladi. Darslik bilan solishtiring.'), cw), ny = by + 150 * u;
+        nt.slice(0, 5).forEach(function(l, i){ ctx.fillText(l, W / 2, ny + i * 18 * u); });
+        ctx.restore();
+      }
+    }
+  };
+
+  // ---------- ovoz: karnay-surnay, shamol, olomon, o'tish zarbalari ----------
+  function horn(f, t0, dur, vol, kind){
+    var ac = Aud.ac, g = ac.createGain(), bp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = kind === 's' ? 1400 : 650; bp.Q.value = kind === 's' ? 5 : 1.6;
+    lp.type = 'lowpass'; lp.frequency.value = kind === 's' ? 3200 : 1800;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .08); g.gain.setValueAtTime(vol, t0 + Math.max(.1, dur - .15)); g.gain.linearRampToValueAtTime(0, t0 + dur);
+    lfo.frequency.value = kind === 's' ? 6.2 : 4.6; lg.gain.value = f * .014; lfo.connect(lg);
+    (kind === 's' ? [[1, 'square'], [1.006, 'sawtooth']] : [[1, 'sawtooth'], [1.004, 'sawtooth'], [2.01, 'sawtooth']]).forEach(function(o, i){
+      var os = ac.createOscillator(); os.type = o[1]; os.frequency.value = f * o[0]; lg.connect(os.frequency);
+      var og = ac.createGain(); og.gain.value = i === 2 ? .25 : 1; os.connect(og); og.connect(bp); os.start(t0); os.stop(t0 + dur + .05);
+    });
+    bp.connect(lp); lp.connect(g); g.connect(Aud.master); lfo.start(t0); lfo.stop(t0 + dur + .05);
+  }
+  function whoosh(vol){
+    var ac = Aud.ac, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime;
+    src.buffer = Aud.nb; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(250, t0); f.frequency.exponentialRampToValueAtTime(2600, t0 + .55);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .22); g.gain.linearRampToValueAtTime(0, t0 + .6);
+    src.connect(f); f.connect(g); g.connect(Aud.master); src.start(t0, Math.random() * .3); src.stop(t0 + .65);
+  }
+  var INTRO = [[0, 293.7, .5], [.55, 349.2, .5], [1.1, 392, .5], [1.65, 440, .9]];
+  var VICT = [[0, 392, .45], [.5, 440, .45], [1, 523.3, .45], [1.5, 587.3, 1.4]];
+  function melody(notes, t0, vol){ notes.forEach(function(n){ horn(n[1], t0 + n[0], n[2], vol, 's'); }); }
+  JV.audio = function(dt, k){
+    if(!Aud.ac || !JV.cine) return;
+    var ac = Aud.ac, A = JV.A || (JV.A = { k: -2, amb: null });
+    if(!A.amb){
+      var mk = function(type, f, q){ var s = ac.createBufferSource(); s.buffer = Aud.nb; s.loop = true; var fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; var g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(Aud.master); s.start(0, Math.random()); return { g: g, f: fl }; };
+      A.amb = { wind: mk('lowpass', 420, .7), crowd: mk('bandpass', 750, .9) };
+    }
+    var tms = ac.currentTime;
+    A.amb.wind.g.gain.value = .035 + .02 * Math.sin(tms * .35);
+    A.amb.wind.f.frequency.value = 330 + 160 * Math.sin(tms * .23);
+    A.amb.crowd.g.gain.value = Math.max(0, (Aud.inten - .3)) * .16;
+    A.amb.crowd.f.frequency.value = 600 + 380 * Aud.inten + 120 * Math.sin(tms * 1.7);
+    if(k !== A.k){
+      var prev = A.k; A.k = k; var n = model.stages.length;
+      if(k === -1){ horn(110, tms, 2.4, .13, 'k'); melody(INTRO, tms + .15, .07); }
+      else if(k >= 0 && k < n){ whoosh(.16); SFX.boom(); if(k === climax()){ horn(98, tms + .1, 1.8, .12, 'k'); } }
+      else if(k === n){ horn(147, tms, 2.6, .13, 'k'); melody(VICT, tms + .1, .075); noiseBurst(1.4, 6500, 1, .15, 'highpass'); }
+    }
+  };
+
   // ---------- boshqaruv tugmalari ----------
   function redraw(){ try{ if(typeof render === 'function' && typeof t !== 'undefined' && model) render(t); }catch(e){} }
   function store(k, val){ try{ localStorage.setItem(k, val); }catch(e){} }
   function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function init(){
-    var st = document.getElementById('mapStyle'), lt = document.getElementById('liteOn');
+    var st = document.getElementById('mapStyle'), lt = document.getElementById('liteOn'), cn = document.getElementById('cineOn');
     var s0 = load('jangStyle'), l0 = load('jangLite');
     var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
     JV.style = s0 === 'parch' ? 'parch' : 'nat';
     JV.lite = l0 != null ? l0 === '1' : !!weak;
     if(st){ st.value = JV.style; st.onchange = function(){ JV.style = st.value; store('jangStyle', JV.style); redraw(); }; }
+    JV.cine = load('jangCine') !== '0';
+    if(cn){ cn.checked = JV.cine; cn.onchange = function(){ JV.cine = cn.checked; store('jangCine', JV.cine ? '1' : '0'); redraw(); }; }
     if(lt){ lt.checked = JV.lite; lt.onchange = function(){ JV.lite = lt.checked; store('jangLite', JV.lite ? '1' : '0'); redraw(); }; }
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
