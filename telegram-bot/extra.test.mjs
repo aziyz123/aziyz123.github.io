@@ -78,3 +78,15 @@ c=calls.filter(x=>x.method==='sendPhoto'&&x.body.chat_id==='@byaziyz').at(-1);as
 await hook({message:{chat:{id:111,type:'private'},from:{id:111},document:{file_id:'d',file_name:'a.pdf',file_size:10}}});
 assert.match(last('sendMessage').body.text,/yuborildi/);
 console.log('extra.test: hammasi o\'tdi');
+// /kanal
+{const orig=globalThis.fetch;let mode='ok';
+globalThis.fetch=async(url,opt)=>{url=String(url);const m=url.match(/\/(\w+)$/);
+ if(m&&m[1]==='getChat')return new Response(JSON.stringify(mode==='nochat'?{ok:false,description:'Bad Request: chat not found'}:{ok:true,result:{id:-100,title:'Kanalim',type:'channel'}}));
+ if(m&&m[1]==='getMe')return new Response(JSON.stringify({ok:true,result:{id:77}}));
+ if(m&&m[1]==='getChatMember')return new Response(JSON.stringify({ok:true,result:mode==='member'?{status:'member'}:{status:'administrator',can_post_messages:true}}));
+ return orig(url,opt)};
+await msg(111,'/kanal');assert.match(last('sendMessage').body.text,/Hammasi joyida/);
+mode='member';await msg(111,'/kanal');assert.match(last('sendMessage').body.text,/Bot admin emas/);
+mode='nochat';await msg(111,'/kanal');assert.match(last('sendMessage').body.text,/chat not found/);
+await msg(5,'/kanal');assert.match(last('sendMessage').body.text,/faqat bot egasi/);
+globalThis.fetch=orig;console.log('kanal test ok');}

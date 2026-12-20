@@ -530,8 +530,26 @@ async function extraFlow(env, m, chat) {
   if (/^\/jadvalstop(?:@\w+)?$/i.test(t)) { await env.FAYL_KV.delete('sched:' + chat); await say(env, chat, "Eslatma o'chirildi."); return true; }
   // --- faqat egasi uchun ---
   if (!owner) {
-    if (/^\/(post|mavzu|mavzular|mavzutoza)(?:@\w+)?(\s|$)/i.test(t)) { await say(env, chat, 'Bu buyruq faqat bot egasi uchun.'); return true; }
+    if (/^\/(post|kanal|mavzu|mavzular|mavzutoza)(?:@\w+)?(\s|$)/i.test(t)) { await say(env, chat, 'Bu buyruq faqat bot egasi uchun.'); return true; }
     return false;
+  }
+  if (/^\/kanal(?:@\w+)?$/i.test(t)) {
+    let o = 'CHANNEL qiymati: <code>' + esc(env.CHANNEL || "(yo'q)") + '</code>\nOWNER_ID: <code>' + esc(env.OWNER_ID || "(yo'q)") + '</code>\n\n';
+    if (!env.CHANNEL) { await sayH(env, chat, o + "❌ CHANNEL o'zgaruvchisi qo'shilmagan yoki deploy qilinmagan."); return true; }
+    const c = await tg(env, 'getChat', { chat_id: env.CHANNEL });
+    if (!c.ok) { await sayH(env, chat, o + '❌ Kanal topilmadi: <i>' + esc(c.description || '?') + "</i>\nSabab: nom noto'g'ri yozilgan yoki bot kanalga qo'shilmagan."); return true; }
+    o += '✅ Kanal topildi: <b>' + esc(c.result.title || '') + '</b> (' + esc(c.result.type) + ', id ' + c.result.id + ')\n';
+    const me = await tg(env, 'getMe', {});
+    const mem = await tg(env, 'getChatMember', { chat_id: env.CHANNEL, user_id: me.result && me.result.id });
+    if (!mem.ok) o += '❌ Bot a\'zoligini aniqlab bo\'lmadi: <i>' + esc(mem.description || '?') + '</i>';
+    else {
+      const r = mem.result;
+      o += 'Botning holati: <b>' + esc(r.status) + '</b>\n';
+      if (r.status !== 'administrator' && r.status !== 'creator') o += "❌ Bot admin emas. Kanal → Administrators → botni qo'shing.";
+      else if (r.can_post_messages === false) o += "❌ «Post messages» ruxsati o'chiq.";
+      else o += "✅ Post yuborish huquqi bor. Hammasi joyida.";
+    }
+    await sayH(env, chat, o); return true;
   }
   if ((x = cmd(/^\/mavzu(?:@\w+)?\s+([\s\S]+)$/i))) {
     const o = await getOrders(env); o.push({ text: x[1].slice(0, 500), ts: Date.now() });
