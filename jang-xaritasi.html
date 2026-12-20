@@ -50,6 +50,8 @@
           <button class="alt" id="stopBtn">⏹</button>
           <button id="recBtn" class="alt">⏺ Videoga yozib olish</button>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sndOn" checked> 🔊 Ovoz</label>
+          <select id="mapStyle" style="width:auto"><option value="nat">🌿 Tabiiy xarita</option><option value="parch">📜 Eski pergament</option></select>
+          <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="liteOn"> ⚡ Yengil rejim</label>
           <select id="fmt" style="width:auto"><option value="v">Vertikal (Shorts/Telegram)</option><option value="h">Gorizontal (doska/proyektor)</option></select>
         </div>
         <div class="msg" id="msg"></div>
@@ -347,15 +349,16 @@ function drawTerrain(v){
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     try{ const pt = terrainPattern(col); pt.setTransform(new DOMMatrix().translate(v.ox, v.oy).scale(v.s / 5)); ctx.fillStyle = pt; ctx.fillRect(0, 0, W, H); }catch(e){}
   }
+  if(!bgImg && window.JV) JV.ground(v);
   if(!bgImg){
     // o't-o'lan tutamlari (relyefga jon kiritadi)
     const rt = mulberry(77), grass = /o'rmon|daryo|tekislik/.test((model.sc.terrain || '').toLowerCase());
     ctx.save(); ctx.lineCap = 'round';
     for(let i = 0; i < 420; i++){
-      const wx = rt() * 100, wy = rt() * 100, x = wx * v.s + v.ox, y = wy * v.s + v.oy, h = v.s * (.5 + rt() * .6);
+      const wx = rt() * 100, wy = rt() * 100, x = wx * v.s + v.ox, y = wy * v.s + v.oy, h = v.s * (.5 + rt() * .6), sw = Math.sin(performance.now() / 650 + wx * .35 + wy * .2) * h * .22;
       if(x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
       ctx.strokeStyle = grass ? 'rgba(70,90,35,' + (.22 + rt() * .2) + ')' : 'rgba(90,70,30,' + (.2 + rt() * .2) + ')'; ctx.lineWidth = Math.max(1, v.s * .12);
-      ctx.beginPath(); ctx.moveTo(x - h * .4, y); ctx.lineTo(x - h * .5, y - h); ctx.moveTo(x, y); ctx.lineTo(x + h * .05, y - h * 1.2); ctx.moveTo(x + h * .4, y); ctx.lineTo(x + h * .55, y - h * .9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - h * .4, y); ctx.lineTo(x - h * .5 + sw, y - h); ctx.moveTo(x, y); ctx.lineTo(x + h * .05 + sw, y - h * 1.2); ctx.moveTo(x + h * .4, y); ctx.lineTo(x + h * .55 + sw, y - h * .9); ctx.stroke();
     }
     ctx.restore();
   }
@@ -543,6 +546,7 @@ function render(tm){
     if(moving && g.kind === 'otliq') FX.hoof = true;
     if(moving && !SYM[g.kind]){
       const tgt = sts[k].to[id], ma = Math.atan2(tgt.y - sts[k].from[id].y, tgt.x - sts[k].from[id].x);
+      if(window.JV) JV.dust(g, st, ma, v, tm);
       g.dots.forEach(d => { if(d.rn > (g.kind === 'otliq' ? .5 : .2) || d.rn >= st.alive) return; const q = ((tm * .8 + d.ph) % 1); ctx.fillStyle = 'rgba(214,196,150,' + (.22 * (1 - q)) + ')'; ctx.beginPath(); ctx.arc((st.x + d.ox) * v.s + v.ox - Math.cos(ma) * q * v.s * 3, (st.y + d.oy) * v.s + v.oy - Math.sin(ma) * q * v.s * 3, r * (1.2 + q * 2.4), 0, 6.28); ctx.fill(); });
     }
     if(st.alive > .03){
@@ -552,7 +556,8 @@ function render(tm){
       ctx.globalAlpha = .55; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, v.s * .15); ctx.setLineDash([v.s * .8, v.s * .6]); ctx.stroke(); ctx.restore();
     }
     g.dots.forEach(d => {
-      if(d.rn >= st.alive) return;
+      if(d.rn >= st.alive){ if(window.JV) JV.dead(g, d, st, v, tm, col); return; }
+      if(window.JV) JV.alive(d);
       let jx = 0, jy = 0;
       if(fighting){ jx = Math.sin(tm * 9 + d.ph) * .7; jy = Math.cos(tm * 8 + d.ph) * .7; }
       else if(moving){ jy = Math.sin(tm * 6 + d.ph) * .25; }
@@ -560,12 +565,15 @@ function render(tm){
     });
     if(st.alive > .05 && !SYM[g.kind]){
       const bx = st.x * v.s + v.ox, by = (st.y + g.top - 1.6) * v.s + v.oy, hh = v.s * 2.6, wv = Math.sin(tm * 4 + st.x) * v.s * .25;
+      if(window.JV && !JV.lite) JV.flag(bx, by, hh, col, tm, st.x, v); else {
       ctx.save(); ctx.strokeStyle = '#3a2c10'; ctx.lineWidth = Math.max(1, v.s * .18); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - hh); ctx.stroke();
       ctx.fillStyle = col; ctx.strokeStyle = '#F3D98A'; ctx.lineWidth = Math.max(1, v.s * .12); ctx.beginPath(); ctx.moveTo(bx, by - hh); ctx.quadraticCurveTo(bx + hh * .5, by - hh + wv, bx + hh * .9, by - hh * .8); ctx.lineTo(bx + hh * .8, by - hh * .5); ctx.quadraticCurveTo(bx + hh * .45, by - hh * .55 - wv, bx, by - hh * .45); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
     }
     if(g.commander && st.alive > .05) star((st.x) * v.s + v.ox, (st.y) * v.s + v.oy, v.s * 1.9);
   });
   fireFX(tm, v, groupsNow, k, r);
+  if(window.JV) JV.arrows(tm, v, groupsNow, k, r);
   // yozuvlar
   drawOverlay(tm, k, groupsNow, v);
 }
@@ -853,6 +861,7 @@ QOIDALAR:
 
 $('scn').value = JSON.stringify(DEMO, null, 1); loadScenario($('scn').value);
 </script>
+<script src="jang-vis.js?v=1"></script>
 <script src="theme.js"></script>
 </body>
 </html>
