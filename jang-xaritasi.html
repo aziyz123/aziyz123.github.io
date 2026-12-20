@@ -51,6 +51,8 @@
           <button id="recBtn" class="alt">⏺ Videoga yozib olish</button>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sndOn" checked> 🔊 Ovoz</label>
           <select id="mapStyle" style="width:auto"><option value="nat">🌿 Tabiiy xarita</option><option value="parch">📜 Eski pergament</option></select>
+          <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="subOn" checked> 💬 Subtitr</label>
+          <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="stageOn"> 📑 Bosqich yozuvi</label>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cineOn" checked> 🎬 Kino rejimi</label>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="liteOn"> ⚡ Yengil rejim</label>
           <select id="fmt" style="width:auto"><option value="v">Vertikal (Shorts/Telegram)</option><option value="h">Gorizontal (doska/proyektor)</option></select>
@@ -645,7 +647,7 @@ function drawOverlay(tm, k, gn, v){
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(W / 2 - u, by - 2 * u, 2 * u, bh + 4 * u);
     ctx.font = '700 ' + 12.5 * u + 'px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3 * u;
     const ct = k >= 0 && k < sts.length ? 'Bosqich ' + (k + 1) + ' / ' + sts.length : (k === sts.length ? 'Natija' : '');
-    if(ct){ ctx.strokeText(ct, W / 2, by - 6 * u); ctx.fillText(ct, W / 2, by - 6 * u); }
+    if(ct && !(window.JV && !JV.stageLbl)){ ctx.strokeText(ct, W / 2, by - 6 * u); ctx.fillText(ct, W / 2, by - 6 * u); }
     // vaqt chizig'i
     const ty = H - 6 * u; ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, ty, W, 6 * u);
     ctx.fillStyle = '#E8A33D'; ctx.fillRect(0, ty, W * Math.min(1, tm / model.total), 6 * u);
@@ -668,14 +670,14 @@ function drawOverlay(tm, k, gn, v){
   let text = '';
   if(k >= 0 && k < sts.length) text = sts[k].text;
   else if(k === sts.length) text = (window.JV && JV.cine) ? '' : (sc.result || '');
-  if(text){
+  if(text && !(window.JV && !JV.subs)){
     const s = k >= 0 && k < sts.length ? sts[k] : model.outro;
     const p = Math.min(1, (tm - s.t0) / .5);
-    ctx.save(); ctx.globalAlpha = p; ctx.font = '600 ' + 21 * u + 'px Inter,Arial';
-    const lines = wrap(text, W - 80 * u), lh = 28 * u, h = lines.length * lh + 22 * u, y0 = H - 140 * u - h;
-    ctx.fillStyle = 'rgba(15,12,8,.78)'; ctx.beginPath(); ctx.roundRect(24 * u, y0, W - 48 * u, h, 14 * u); ctx.fill();
+    ctx.save(); ctx.globalAlpha = p; ctx.font = '600 ' + 14.5 * u + 'px Inter,Arial';
+    const lines = wrap(text, W - 110 * u), lh = 20 * u, h = lines.length * lh + 14 * u, y0 = H - 118 * u - h;
+    ctx.fillStyle = 'rgba(15,12,8,.62)'; ctx.beginPath(); ctx.roundRect(36 * u, y0, W - 72 * u, h, 10 * u); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    lines.forEach((ln, i) => ctx.fillText(ln, W / 2, y0 + 11 * u + lh / 2 + i * lh));
+    lines.forEach((ln, i) => ctx.fillText(ln, W / 2, y0 + 7 * u + lh / 2 + i * lh));
     ctx.restore();
   }
 }
@@ -864,7 +866,7 @@ QOIDALAR:
 
 $('scn').value = JSON.stringify(DEMO, null, 1); loadScenario($('scn').value);
 </script>
-<script src="jang-vis.js?v=3"></script>
+<script src="jang-vis.js?v=4"></script>
 <script src="theme.js"></script>
 </body>
 </html>

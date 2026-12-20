@@ -264,7 +264,7 @@
   // =====================================================================
   // 2-bosqich: kino tili (kamera, sekinlashtirish, kartochkalar) va ovoz
   // =====================================================================
-  JV.cine = true;
+  JV.cine = true; JV.subs = true; JV.stageLbl = false;
   function clamp(x){ return Math.max(0, Math.min(1, x)); }
   function easeIO(x){ x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
   function mix(a, b, k){ return a + (b - a) * k; }
@@ -320,7 +320,7 @@
       ctx.save(); ctx.globalAlpha = b; ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(0, 0, W, 16 * u * b); ctx.fillRect(0, H - 16 * u * b, W, 16 * u * b); ctx.restore();
     }
     // bosqich lavhasi
-    if(k >= 0 && k < sts.length && sts.length > 1){
+    if(JV.stageLbl && k >= 0 && k < sts.length && sts.length > 1){
       var age = tm - sts[k].t0;
       if(age < 1.7){
         var a = Math.min(1, age / .3) * (age < 1.1 ? 1 : (1.7 - age) / .6), slide = (1 - easeIO(age / .5)) * 40 * u;
@@ -420,6 +420,10 @@
     JV.style = s0 === 'parch' ? 'parch' : 'nat';
     JV.lite = l0 != null ? l0 === '1' : !!weak;
     if(st){ st.value = JV.style; st.onchange = function(){ JV.style = st.value; store('jangStyle', JV.style); redraw(); }; }
+    var sb = document.getElementById('subOn'), sg = document.getElementById('stageOn');
+    JV.subs = load('jangSubs') !== '0'; JV.stageLbl = load('jangStage') === '1';
+    if(sb){ sb.checked = JV.subs; sb.onchange = function(){ JV.subs = sb.checked; store('jangSubs', JV.subs ? '1' : '0'); redraw(); }; }
+    if(sg){ sg.checked = JV.stageLbl; sg.onchange = function(){ JV.stageLbl = sg.checked; store('jangStage', JV.stageLbl ? '1' : '0'); redraw(); }; }
     JV.cine = load('jangCine') !== '0';
     if(cn){ cn.checked = JV.cine; cn.onchange = function(){ JV.cine = cn.checked; store('jangCine', JV.cine ? '1' : '0'); redraw(); }; }
     if(lt){ lt.checked = JV.lite; lt.onchange = function(){ JV.lite = lt.checked; store('jangLite', JV.lite ? '1' : '0'); redraw(); }; }
