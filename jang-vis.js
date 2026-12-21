@@ -297,6 +297,7 @@
     var s = model.stages[k], p = (tm - s.t0) / (s.t1 - s.t0);
     return p > .28 && p < .72 ? Math.sin(Math.PI * (p - .28) / .44) : 0;
   }
+  JV.bump = bump;
   JV.timeScale = function(tm){ return 1 - .55 * bump(tm); };
 
   var NUM = ['', 'BIRINCHI', 'IKKINCHI', 'UCHINCHI', "TO'RTINCHI", 'BESHINCHI', 'OLTINCHI', 'YETTINCHI', 'SAKKIZINCHI', "TO'QQIZINCHI", "O'NINCHI"];
@@ -420,6 +421,13 @@
     JV.style = s0 === 'parch' ? 'parch' : 'nat';
     JV.lite = l0 != null ? l0 === '1' : !!weak;
     if(st){ st.value = JV.style; st.onchange = function(){ JV.style = st.value; store('jangStyle', JV.style); redraw(); }; }
+    var d3 = document.getElementById('d3On');
+    function apply3d(){ if(window.J3 && J3.ready){ J3.on = d3.checked; } redraw(); }
+    if(d3){
+      d3.onchange = function(){ if(!window.J3 || !J3.ready){ d3.checked = false; store('jang3d', '0'); alert("3D rejimi bu qurilmada yoki brauzerda ishlamadi (WebGL kerak)."); return; } store('jang3d', d3.checked ? '1' : '0'); apply3d(); };
+      var on3 = function(){ if(!window.J3 || !J3.ready){ d3.disabled = true; d3.parentNode.title = "WebGL mavjud emas"; return; } if(load('jang3d') === '1'){ d3.checked = true; apply3d(); } };
+      if(window.J3) on3(); else window.addEventListener('j3ready', on3);
+    }
     var sb = document.getElementById('subOn'), sg = document.getElementById('stageOn');
     JV.subs = load('jangSubs') !== '0'; JV.stageLbl = load('jangStage') === '1';
     if(sb){ sb.checked = JV.subs; sb.onchange = function(){ JV.subs = sb.checked; store('jangSubs', JV.subs ? '1' : '0'); redraw(); }; }

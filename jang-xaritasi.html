@@ -51,6 +51,7 @@
           <button id="recBtn" class="alt">⏺ Videoga yozib olish</button>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sndOn" checked> 🔊 Ovoz</label>
           <select id="mapStyle" style="width:auto"><option value="nat">🌿 Tabiiy xarita</option><option value="parch">📜 Eski pergament</option></select>
+          <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="d3On"> 🧊 3D rejim</label>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="subOn" checked> 💬 Subtitr</label>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="stageOn"> 📑 Bosqich yozuvi</label>
           <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cineOn" checked> 🎬 Kino rejimi</label>
@@ -522,6 +523,10 @@ function render(tm){
     });
   }
   const v = worldView(cam);
+  if(window.J3 && J3.on && J3.ready){
+    J3.draw(tm, k, cam, groupsNow, W, H); ctx.clearRect(0, 0, W, H); ctx.drawImage(J3.cv, 0, 0, W, H); J3.hud(tm, k, groupsNow, W, H);
+    drawOverlay(tm, k, groupsNow, v); if(window.JV) JV.post(tm, k, groupsNow, v); return;
+  }
   ctx.clearRect(0, 0, W, H);
   drawTerrain(v);
   // strelkalar
@@ -617,7 +622,7 @@ function drawOverlay(tm, k, gn, v){
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '700 ' + 11.5 * u + 'px Arial';
     model.order.forEach(id => {
       const g = model.groups[id], st = gn[id]; if(!st || st.alive < .2) return;
-      const sx = st.x * v.s + v.ox, sy = (st.y + g.top) * v.s + v.oy - 9 * u;
+      const pp3 = (window.J3 && J3.on && J3.ready) ? J3.proj(st.x, st.y + g.top, 2.6) : [st.x * v.s + v.ox, (st.y + g.top) * v.s + v.oy], sx = pp3[0], sy = pp3[1] - 9 * u;
       if(sx < -50 || sx > W + 50 || sy < 140 * u || sy > H - 60 * u) return;
       const label = (g.name || id).replace(/\s*\(.*\)\s*/, '').slice(0, 26);
       const w = ctx.measureText(label).width;
@@ -866,7 +871,8 @@ QOIDALAR:
 
 $('scn').value = JSON.stringify(DEMO, null, 1); loadScenario($('scn').value);
 </script>
-<script src="jang-vis.js?v=4"></script>
+<script src="jang-vis.js?v=5"></script>
+<script type="module" src="jang-3d.js?v=2"></script>
 <script src="theme.js"></script>
 </body>
 </html>
