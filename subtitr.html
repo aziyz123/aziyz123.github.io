@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Subtitr muharriri</title>
+<meta name="description" content="Videoga subtitr yozing: matnni vaqtga bog'lang, SRT/VTT yuklab oling yoki subtitr yopishtirilgan video oling. Hammasi brauzerda, video hech qayerga yuborilmaydi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ivory:#F3EFE4;--navy:#14213A;--brass:#A9813F;--brass-2:#C9A45C;--line:rgba(20,33,58,.14);--bad:#C94444;--ok:#2F8F5B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--ivory);color:var(--navy);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.back{text-decoration:none;color:var(--navy);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;background:#fff8}
+h1{font-family:Archivo,sans-serif;font-weight:800;font-size:24px;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px -18px rgba(20,33,58,.35)}
+.card h2{font-family:Archivo,sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--brass);margin:0 0 8px}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+.main>*{min-width:0}
+button,.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:9px 13px;border-radius:11px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.gold{background:var(--brass-2);border-color:var(--brass)}
+button:disabled{opacity:.45;cursor:default}
+button.sm{min-height:34px;padding:5px 9px;font-size:13px}
+input[type=text],input[type=number],textarea,select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#FBFAF6;color:var(--navy);width:100%}
+textarea{resize:vertical;line-height:1.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hint{font-size:12.5px;color:#14213Acc;line-height:1.5;margin:6px 0 0}
+.vbox{position:relative;background:#000;border-radius:12px;overflow:hidden}
+video{width:100%;display:block;max-height:62vh;background:#000}
+#ov{position:absolute;left:0;right:0;text-align:center;pointer-events:none;padding:0 6%}
+#ov span{display:inline-block;padding:.12em .5em;border-radius:.3em;line-height:1.3;white-space:pre-wrap}
+.drop{border:2px dashed var(--brass-2);border-radius:14px;padding:30px 14px;text-align:center;cursor:pointer;background:#FFF9EA}
+.hide{display:none!important}
+#list{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.cue{border:1px solid var(--line);border-radius:12px;padding:8px;background:#FBFAF6}
+.cue.act{border-color:var(--brass);background:#FFF4D6}
+.cue.bad{border-color:var(--bad)}
+.cue .t{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cue .t input{width:118px;text-align:center;font-variant-numeric:tabular-nums;padding:6px}
+.cue .n{font-size:12px;color:#14213A99;width:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{font-size:12.5px;color:#14213Acc;display:flex;flex-direction:column;gap:3px}
+.bar{height:8px;background:#e8e2d1;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--brass)}
+.msg{font-size:13px;margin-top:8px}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="index.html">← Bosh sahifa</a><div><h1>Subtitr muharriri</h1><div class="hint" style="margin:0">Video qurilmangizdan chiqmaydi. Har qanday til (lotin, kirill, aralash).</div></div></div>
+
+  <div id="pick" class="drop"><b>🎬 Video tanlang</b><div class="hint">MP4, WebM, MOV (brauzer ochadigan format). Bosing yoki shu yerga tashlang.</div><input id="file" type="file" accept="video/*,audio/*" class="hide"></div>
+
+  <div id="app" class="main hide">
+    <div>
+      <div class="card">
+        <div class="vbox" id="vbox"><video id="v" controls playsinline></video><div id="ov"><span></span></div></div>
+        <div class="row">
+          <button id="addNow" class="gold">➕ Hozirgi vaqtga qo'shish</button>
+          <button id="markS">⏱ Boshlash belgisi</button>
+          <button id="markE">⏹ Tugash belgisi</button>
+        </div>
+        <p class="hint"><b>Tez usul:</b> videoni ijro qiling, gap boshlanganda <kbd>Enter</kbd> (yoki «Boshlash belgisi») bosing, gap tugaganda yana bosing, matnni yozing. <kbd>Space</kbd> pauza, <kbd>←</kbd>/<kbd>→</kbd> 2 soniya orqaga/oldinga (matn maydonida emas).</p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Ko'rinish</h2>
+        <div class="grid2">
+          <label class="f">Shrift hajmi (%)<input id="sSize" type="number" min="2" max="12" step=".5" value="5"></label>
+          <label class="f">Joylashuv<select id="sPos"><option value="bottom">Pastda</option><option value="middle">O'rtada</option><option value="top">Tepada</option></select></label>
+          <label class="f">Matn rangi<input id="sCol" type="color" value="#ffffff"></label>
+          <label class="f">Fon<select id="sBg"><option value="rgba(0,0,0,.62)">Qora yarim shaffof</option><option value="rgba(0,0,0,0)">Fonsiz (kontur)</option><option value="rgba(20,33,58,.8)">To'q ko'k</option></select></label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Subtitrlar <span id="cnt" style="color:#14213A99"></span></h2>
+        <div class="row" style="margin-top:0">
+          <button id="bulkBtn" class="sm">📋 Matnni qatorma-qator joylash</button>
+          <button id="impBtn" class="sm">📂 SRT/VTT ochish</button>
+          <button id="clrBtn" class="sm">🗑 Tozalash</button>
+          <input id="impFile" type="file" accept=".srt,.vtt,text/*" class="hide">
+        </div>
+        <div id="bulk" class="hide" style="margin-top:8px">
+          <textarea id="bulkTa" rows="6" placeholder="Har bir qator — bitta subtitr. Keyin videoni ijro qilib, «Keyingi qator vaqti» tugmasini gap boshlanganda bosing."></textarea>
+          <div class="row"><button id="bulkOk" class="pri sm">Qo'shish</button><button id="stamp" class="gold sm">⏭ Keyingi qator vaqti</button></div>
+          <p class="hint">Qo'shgandan keyin videoni ijro qiling: har gapning boshida «Keyingi qator vaqti» (yoki <kbd>Enter</kbd>) bosing. Oldingi subtitr tugashi avtomatik keyingisining boshiga qo'yiladi.</p>
+        </div>
+        <div id="list" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Saqlash</h2>
+        <div class="row" style="margin-top:0">
+          <button id="exSrt" class="pri">⬇ .srt</button>
+          <button id="exVtt">⬇ .vtt</button>
+          <button id="exVid" class="gold">🎞 Subtitrli video</button>
+        </div>
+        <div class="bar hide" id="bar"><i></i></div>
+        <div class="msg" id="msg"></div>
+        <p class="hint">Subtitrli video brauzerda video <b>real vaqtda ijro etilib yozib olinadi</b>: 5 daqiqalik video ≈ 5 daqiqa. Yozib olish tugaguncha sahifani yopmang va boshqa oynaga o'tmang. Subtitrlar avtomatik saqlanadi (shu qurilmada).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var v=$('v'), cues=[], fname='video', stampIdx=-1, curId=null, saveKey='';
+  var uid=0;
+
+  /* ---------- vaqt ---------- */
+  function fmt(t,sep){ if(!isFinite(t)||t<0)t=0; var ms=Math.round(t*1000), h=Math.floor(ms/3600000); ms-=h*3600000; var m=Math.floor(ms/60000); ms-=m*60000; var s=Math.floor(ms/1000); ms-=s*1000;
+    var p=function(n,l){n=String(n);while(n.length<l)n='0'+n;return n}; return p(h,2)+':'+p(m,2)+':'+p(s,2)+(sep||',')+p(ms,3); }
+  function parseT(str){ str=String(str).trim().replace(',','.'); var m=str.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); if(m) return (+(m[1]||0))*3600+(+m[2])*60+parseFloat(m[3]); if(/^\d+(\.\d+)?$/.test(str)) return parseFloat(str); return NaN; }
+  window.__sub={fmt:fmt,parseT:parseT};
+
+  /* ---------- SRT/VTT ---------- */
+  function ex(){ return sorted().filter(function(c){return c.s<9e5&&c.x}); }
+  function toSrt(){ return ex().map(function(c,i){return (i+1)+'\n'+fmt(c.s)+' --> '+fmt(c.e)+'\n'+c.x+'\n'}).join('\n'); }
+  function toVtt(){ return 'WEBVTT\n\n'+ex().map(function(c){return fmt(c.s,'.')+' --> '+fmt(c.e,'.')+'\n'+c.x+'\n'}).join('\n'); }
+  function parseSub(txt){
+    txt=txt.replace(/^\uFEFF/,'').replace(/\r/g,''); var out=[], blocks=txt.split(/\n{2,}/);
+    blocks.forEach(function(b){ var ls=b.split('\n').filter(function(l){return l.length||0}); var k=-1;
+      for(var i=0;i<ls.length;i++){ if(ls[i].indexOf('-->')>-1){k=i;break} } if(k<0)return;
+      var mm=ls[k].match(/([\d:.,]+)\s*-->\s*([\d:.,]+)/); if(!mm)return; var s=parseT(mm[1]), e=parseT(mm[2]); if(isNaN(s)||isNaN(e))return;
+      var x=ls.slice(k+1).join('\n').replace(/<[^>]+>/g,''); out.push({id:++uid,s:s,e:e,x:x}); });
+    return out; }
+  window.__sub.parseSub=parseSub; window.__sub._set=function(a){cues=a;render()}; window.__sub.toSrt=toSrt; window.__sub.toVtt=toVtt;
+
+  function sorted(){ return cues.slice().sort(function(a,b){return a.s-b.s}); }
+  function save(){ try{ if(saveKey) localStorage.setItem(saveKey,JSON.stringify({cues:cues,st:style()})) }catch(e){} }
+  function style(){ return {size:$('sSize').value,pos:$('sPos').value,col:$('sCol').value,bg:$('sBg').value}; }
+  function dl(name,text,type){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000); }
+  function base(){ return fname.replace(/\.[^.]+$/,'')||'subtitr'; }
+
+  /* ---------- ro'yxat ---------- */
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+  function render(){
+    var L=$('list'); var arr=sorted(); $('cnt').textContent='('+arr.length+')'; L.innerHTML='';
+    arr.forEach(function(c,i){
+      var d=document.createElement('div'); d.className='cue'+(c.e<=c.s?' bad':'')+(c.id===curId?' act':''); d.dataset.id=c.id;
+      d.innerHTML='<div class="t"><span class="n">'+(i+1)+'</span>'+
+        '<input type="text" data-k="s" value="'+(c.s>=9e5?'':fmt(c.s,'.'))+'" placeholder="vaqtsiz" title="Boshlanish">→<input type="text" data-k="e" value="'+(c.e>=9e5?'':fmt(c.e,'.'))+'" placeholder="vaqtsiz" title="Tugash">'+
+        '<button class="sm" data-a="go" title="Shu joyga o\'tish">▶</button><button class="sm" data-a="ss" title="Boshlanishni hozirgi vaqtga">⇤</button><button class="sm" data-a="se" title="Tugashni hozirgi vaqtga">⇥</button><button class="sm" data-a="del" title="O\'chirish">✕</button></div>'+
+        '<textarea rows="2" data-k="x">'+esc(c.x)+'</textarea>';
+      L.appendChild(d); });
+  }
+  function byId(id){ for(var i=0;i<cues.length;i++) if(cues[i].id==id) return cues[i]; }
+  $('list').addEventListener('input',function(e){ var d=e.target.closest('.cue'); if(!d)return; var c=byId(d.dataset.id), k=e.target.dataset.k; if(!c||!k)return;
+    if(k==='x') c.x=e.target.value; else { var t=parseT(e.target.value); if(!isNaN(t)){ c[k]=t; d.classList.toggle('bad',c.e<=c.s);} } save(); showNow(); });
+  $('list').addEventListener('change',function(e){ if(e.target.dataset.k==='s'||e.target.dataset.k==='e') render(); });
+  $('list').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; var d=b.closest('.cue'), c=byId(d.dataset.id); if(!c)return;
+    var a=b.dataset.a; if(a==='go'){ v.currentTime=c.s; v.play(); } else if(a==='del'){ cues=cues.filter(function(x){return x!==c}); }
+    else if(a==='ss'){ c.s=v.currentTime; if(c.e<=c.s)c.e=c.s+2; } else if(a==='se'){ c.e=v.currentTime; }
+    save(); render(); showNow(); });
+
+  function addCue(s,e,x){ var c={id:++uid,s:s,e:e,x:x||''}; cues.push(c); render(); save(); var el=$('list').querySelector('[data-id="'+c.id+'"] textarea'); if(el){ el.scrollIntoView({block:'nearest'}); } return c; }
+
+  /* ---------- tugmalar ---------- */
+  var pendStart=null;
+  function markStart(){ pendStart=v.currentTime; $('msg').textContent='Boshlanish: '+fmt(pendStart,'.')+'. Gap tugaganda «Tugash belgisi» ni bosing.'; }
+  function markEnd(){ var s=pendStart!=null?pendStart:Math.max(0,v.currentTime-2); var e=Math.max(v.currentTime,s+.5); var c=addCue(s,e,''); pendStart=null; $('msg').textContent='Qo\'shildi. Matnni yozing.';
+    setTimeout(function(){ var el=$('list').querySelector('[data-id="'+c.id+'"] textarea'); if(el)el.focus(); },30); }
+  $('markS').onclick=markStart; $('markE').onclick=markEnd;
+  $('addNow').onclick=function(){ var t=v.currentTime; var c=addCue(t,Math.min(t+3,v.duration||t+3),''); setTimeout(function(){ var el=$('list').querySelector('[data-id="'+c.id+'"] textarea'); if(el)el.focus(); },30); };
+  $('bulkBtn').onclick=function(){ $('bulk').classList.toggle('hide'); };
+  $('bulkOk').onclick=function(){ var lines=$('bulkTa').value.split('\n').map(function(s){return s.trim()}).filter(Boolean); if(!lines.length)return;
+    var start=cues.length; lines.forEach(function(x){ cues.push({id:++uid,s:-1,e:-1,x:x}); }); stampIdx=start; $('bulkTa').value='';
+    // vaqtsiz qatorlar: s=-1 (yorliq). Ro'yxatda ko'rinishi uchun vaqtincha 0 emas, balki katta qiymat
+    cues.forEach(function(c){ if(c.s<0){ c.s=c.e=9e5 } }); render(); save(); $('msg').textContent='Qatorlar qo\'shildi. Ijro qiling va «Keyingi qator vaqti» ni bosing.'; };
+  function stampNext(){ var arr=cues.filter(function(c){return c.s>=9e5}); if(!arr.length){ $('msg').textContent='Vaqtsiz qator qolmadi.'; return; }
+    var c=arr[0], t=v.currentTime; // oldingi (vaqtli) subtitr tugashini to'g'rilash
+    var prev=cues.filter(function(x){return x.s<9e5&&x.s<t}).sort(function(a,b){return b.s-a.s})[0]; if(prev&&prev.e>t) prev.e=t-.05>prev.s?t-.05:prev.e;
+    c.s=t; c.e=Math.min(t+Math.max(1.5,Math.min(5,c.x.length*.06)),v.duration||t+4); render(); save(); var el=$('list').querySelector('[data-id="'+c.id+'"]'); if(el)el.scrollIntoView({block:'nearest'}); }
+  $('stamp').onclick=stampNext;
+  $('impBtn').onclick=function(){ $('impFile').click(); };
+  $('impFile').onchange=function(){ var f=this.files[0]; if(!f)return; f.text().then(function(t){ var a=parseSub(t); if(!a.length){ alert('Subtitr topilmadi (SRT/VTT formatini tekshiring).'); return; } cues=cues.concat(a); render(); save(); $('msg').textContent=a.length+' ta subtitr ochildi.'; }); this.value=''; };
+  $('clrBtn').onclick=function(){ if(cues.length&&confirm('Barcha subtitrlar o\'chirilsinmi?')){ cues=[]; render(); save(); } };
+  $('exSrt').onclick=function(){ if(!cues.length)return alert('Subtitr yo\'q.'); dl(base()+'.srt',toSrt()); };
+  $('exVtt').onclick=function(){ if(!cues.length)return alert('Subtitr yo\'q.'); dl(base()+'.vtt',toVtt(),'text/vtt;charset=utf-8'); };
+
+  /* ---------- ko'rsatish ---------- */
+  function active(t){ var r=[]; for(var i=0;i<cues.length;i++){ var c=cues[i]; if(c.s<9e5&&t>=c.s&&t<c.e&&c.x) r.push(c);} return r; }
+  function showNow(){ var a=active(v.currentTime), span=$('ov').firstElementChild, st=style(); var h=$('vbox').clientHeight||300;
+    var ov=$('ov'); ov.style.fontSize=(h*st.size/100)+'px'; ov.style.top=st.pos==='top'?'6%':st.pos==='middle'?'50%':'auto'; ov.style.bottom=st.pos==='bottom'?'14%':'auto'; ov.style.transform=st.pos==='middle'?'translateY(-50%)':'none';
+    span.style.color=st.col; span.style.background=st.bg; span.style.textShadow=st.bg==='rgba(0,0,0,0)'?'0 0 .12em #000,0 0 .12em #000,0 0 .2em #000,.04em .04em .08em #000':'none'; span.style.fontWeight=700; span.style.fontFamily='Inter,Arial,sans-serif';
+    span.textContent=a.map(function(c){return c.x}).join('\n'); ov.style.display=a.length?'block':'none';
+    var id=a.length?a[0].id:null; if(id!==curId){ curId=id; Array.prototype.forEach.call($('list').children,function(el){ el.classList.toggle('act',el.dataset.id==id); }); }
+  }
+  v.addEventListener('timeupdate',showNow); v.addEventListener('seeked',showNow); v.addEventListener('loadedmetadata',showNow);
+  window.addEventListener('resize',showNow);
+  ['sSize','sPos','sCol','sBg'].forEach(function(i){ $(i).addEventListener('input',function(){ showNow(); save(); }); });
+  (function raf(){ if(!v.paused) showNow(); requestAnimationFrame(raf); })();
+
+  document.addEventListener('keydown',function(e){ var tg=e.target.tagName; if(tg==='TEXTAREA'||tg==='INPUT'||tg==='SELECT'||$('app').classList.contains('hide'))return;
+    if(e.key==='Enter'){ e.preventDefault(); if(cues.some(function(c){return c.s>=9e5})) stampNext(); else if(pendStart==null) markStart(); else markEnd(); }
+    else if(e.key===' '){ e.preventDefault(); v.paused?v.play():v.pause(); } else if(e.key==='ArrowLeft'){ v.currentTime=Math.max(0,v.currentTime-2); } else if(e.key==='ArrowRight'){ v.currentTime+=2; } });
+
+  /* ---------- video yuklash ---------- */
+  function load(f){ fname=f.name; if(v.src)URL.revokeObjectURL(v.src); v.src=URL.createObjectURL(f); $('pick').classList.add('hide'); $('app').classList.remove('hide');
+    saveKey='subtitr:'+f.name+':'+f.size; cues=[]; try{ var s=JSON.parse(localStorage.getItem(saveKey)||'null'); if(s){ cues=s.cues||[]; cues.forEach(function(c){ if(c.id>uid)uid=c.id; }); if(s.st){ $('sSize').value=s.st.size; $('sPos').value=s.st.pos; $('sCol').value=s.st.col; $('sBg').value=s.st.bg; } } }catch(e){}
+    render(); $('msg').textContent=cues.length?('Avvalgi '+cues.length+' ta subtitr tiklandi.'):''; }
+  $('pick').onclick=function(){ $('file').click(); };
+  $('file').onchange=function(){ if(this.files[0]) load(this.files[0]); };
+  $('pick').addEventListener('dragover',function(e){e.preventDefault()}); $('pick').addEventListener('drop',function(e){ e.preventDefault(); var f=e.dataTransfer.files[0]; if(f) load(f); });
+
+  /* ---------- subtitrli video (canvas + MediaRecorder) ---------- */
+  var rec=null;
+  function wrap(g,text,maxW){ var out=[]; text.split('\n').forEach(function(par){ var words=par.split(/\s+/), line=''; words.forEach(function(w){ var tt=line?line+' '+w:w; if(g.measureText(tt).width>maxW&&line){ out.push(line); line=w; } else line=tt; }); out.push(line); }); return out; }
+  $('exVid').onclick=function(){
+    if(rec){ rec.stop(); return; }
+    if(!cues.length) return alert('Avval subtitr qo\'shing.');
+    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream||!v.captureStream&&!v.mozCaptureStream){ return alert('Bu brauzer video yozib olishni qo\'llamaydi. Kompyuterda Chrome/Edge ishlating, yoki .srt/.vtt yuklab oling.'); }
+    var W=v.videoWidth,H=v.videoHeight; if(!W){ return alert('Video hali yuklanmadi.'); }
+    var sc=Math.min(1,1280/W); W=Math.round(W*sc)&~1; H=Math.round(H*sc)&~1;
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d'), st=style();
+    var vs=(v.captureStream||v.mozCaptureStream).call(v), cs=cv.captureStream(30), tracks=cs.getVideoTracks().concat(vs.getAudioTracks()), out=new MediaStream(tracks);
+    var types=['video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'], mt=''; for(var i=0;i<types.length;i++){ if(MediaRecorder.isTypeSupported(types[i])){ mt=types[i]; break; } }
+    var chunks=[]; try{ rec=new MediaRecorder(out,mt?{mimeType:mt,videoBitsPerSecond:5e6}:{}); }catch(e){ rec=null; return alert('Yozib olish boshlanmadi: '+e.message); }
+    rec.ondataavailable=function(e){ if(e.data&&e.data.size)chunks.push(e.data); };
+    var stop=false, btn=$('exVid'); btn.textContent='⏹ To\'xtatish va saqlash'; $('bar').classList.remove('hide'); v.muted=false;
+    function draw(){ if(stop)return; g.drawImage(v,0,0,W,H); var a=active(v.currentTime); if(a.length){ var fs=Math.round(H*st.size/100); g.font='700 '+fs+'px Inter,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+        var lines=wrap(g,a.map(function(c){return c.x}).join('\n'),W*.88), lh=fs*1.3, bh=lines.length*lh+fs*.3, y0=st.pos==='top'?H*.06:st.pos==='middle'?(H-bh)/2:H*.94-bh;
+        lines.forEach(function(l,i){ var y=y0+fs*.15+lh*i+lh/2, tw=g.measureText(l).width; if(st.bg!=='rgba(0,0,0,0)'){ g.fillStyle=st.bg; g.fillRect(W/2-tw/2-fs*.4,y-lh/2,tw+fs*.8,lh); } else { g.lineWidth=fs*.14; g.strokeStyle='#000'; g.lineJoin='round'; g.strokeText(l,W/2,y); } g.fillStyle=st.col; g.fillText(l,W/2,y); }); }
+      $('bar').firstChild.style.width=(v.duration?Math.min(100,v.currentTime/v.duration*100):0)+'%'; requestAnimationFrame(draw); }
+    function finish(){ stop=true; v.pause(); v.removeEventListener('ended',onEnd); btn.textContent='🎞 Subtitrli video'; $('bar').classList.add('hide'); rec=null; }
+    function onEnd(){ if(rec) rec.stop(); }
+    v.addEventListener('ended',onEnd);
+    rec.onstop=function(){ var ext=/mp4/.test(rec&&rec.mimeType||mt)?'mp4':'webm'; var blob=new Blob(chunks,{type:(mt||'video/webm').split(';')[0]}); finish(); if(!blob.size){ $('msg').textContent='Yozib olish bo\'sh chiqdi.'; return; }
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=base()+'-subtitrli.'+ext; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000); $('msg').textContent='Tayyor: '+(blob.size/1048576).toFixed(1)+' MB ('+ext+').'; };
+    var go=function(){ rec.start(1000); draw(); v.play(); $('msg').textContent='Yozib olinmoqda… sahifani yopmang.'; };
+    if(v.currentTime<.05) go(); else { v.addEventListener('seeked',function f(){ v.removeEventListener('seeked',f); go(); }); v.currentTime=0; }
+  };
+  window.addEventListener('beforeunload',function(e){ if(rec){ e.preventDefault(); e.returnValue=''; } });
+})();
+</script>
+</body>
+</html>
