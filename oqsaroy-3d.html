@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Oqsaroy (Shahrisabz) — 3D rekonstruksiya</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101724;color:#f7f0df;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#scene{position:absolute;inset:0;touch-action:none}canvas{display:block}
+.panel{position:absolute;background:rgba(10,17,28,.78);backdrop-filter:blur(12px);border:1px solid rgba(230,195,120,.25);border-radius:14px;padding:12px;box-shadow:0 8px 30px #0005}
+#header{left:10px;top:10px;max-width:min(420px,calc(100% - 20px))}
+h1{font-size:clamp(16px,3vw,22px);margin:0 0 4px;color:#f3d28c;letter-spacing:.03em}
+.sub{font-size:12px;line-height:1.45;color:#d5d6dc}
+#controls{right:10px;top:10px;display:flex;flex-direction:column;gap:7px;max-width:170px}
+button{background:#24364a;color:#f8e7bf;border:1px solid #c9a45c;border-radius:9px;padding:9px 11px;font-size:13px;font-weight:600;cursor:pointer}
+button:hover,button.active{background:#8b642a;color:#fff}
+#bottom{left:10px;bottom:10px;max-width:min(480px,calc(100% - 20px));font-size:11.5px;line-height:1.5}
+#status{color:#f2cf83;font-weight:700}
+#mobile{position:absolute;right:12px;bottom:14px;display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,44px);gap:5px}
+#mobile button{padding:0;font-size:18px;opacity:.82;touch-action:none}
+#mobile button:nth-child(1){grid-column:2}#mobile button:nth-child(2){grid-column:1;grid-row:2}#mobile button:nth-child(3){grid-column:2;grid-row:2}#mobile button:nth-child(4){grid-column:3;grid-row:2}
+@media(max-width:600px){#controls{top:auto;bottom:100px;right:8px;max-width:135px}button{padding:8px;font-size:12px}#bottom{bottom:8px;font-size:11px}}
+</style></head><body>
+<div id="scene"></div>
+<div id="header" class="panel"><h1>OQSAROY (AK-SAROY)</h1><div class="sub">Shahrisabz · XIV asr oxiri — XV asr boshi<br>Interaktiv 3D me’moriy rekonstruksiya</div></div>
+<div id="controls" class="panel">
+<button id="outside" class="active">Saroy tashqarisi</button><button id="inside">Ichki hovli</button><button id="overview">Yuqoridan ko‘rish</button><button id="walk">Yurish rejimi</button><button id="reset">Boshlang‘ich holat</button>
+</div>
+<div id="bottom" class="panel"><div><span id="status">Ko‘rish rejimi</span> · Sichqoncha/barmoq bilan aylantiring, g‘ildirak yoki ikki barmoq bilan yaqinlashing.</div><div>Yurish rejimida: WASD / ↑↓←→, sichqoncha bilan burilish. Telefon: ekrandagi tugmalar.</div>
+<div style="color:#b8b8c2;margin-top:4px">Eslatma: saroyning ko‘p qismi bugun xarobada. Ichki makonlar tarixiy manbalar va me’moriy analoglar asosida taxminiy rekonstruksiya; arxeologik aniq nusxa emas.</div></div>
+<div id="mobile"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+const $=id=>document.getElementById(id);
+const host=$('scene');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ab7d0); scene.fog=new THREE.Fog(0x9ab7d0,90,260);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
+let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ document.body.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px">Bu qurilmada WebGL ishlamadi. Boshqa brauzer yoki qurilmada urinib ko‘ring.</div>'); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.9; host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x8a6543,.55));
+const sun=new THREE.DirectionalLight(0xffe4b0,1.05); sun.position.set(-45,70,35); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-90; sun.shadow.camera.right=90; sun.shadow.camera.top=90; sun.shadow.camera.bottom=-90; sun.shadow.camera.far=250; scene.add(sun);
+/* --- yengil orbit boshqaruv (OrbitControls o'rniga) --- */
+const orbit={target:new THREE.Vector3(0,12,0),th:.7,ph:1.15,r:80,enabled:true,vth:0,vph:0,vr:0};
+function orbitFrom(pos,tg){orbit.target.copy(tg);const d=pos.clone().sub(tg);orbit.r=d.length();orbit.ph=Math.acos(d.y/orbit.r);orbit.th=Math.atan2(d.x,d.z);}
+function orbitApply(){orbit.ph=Math.max(.08,Math.min(Math.PI*.48,orbit.ph));orbit.r=Math.max(8,Math.min(150,orbit.r));const s=Math.sin(orbit.ph);camera.position.set(orbit.target.x+orbit.r*s*Math.sin(orbit.th),orbit.target.y+orbit.r*Math.cos(orbit.ph),orbit.target.z+orbit.r*s*Math.cos(orbit.th));camera.lookAt(orbit.target);}
+let yaw=Math.PI,pitch=0;
+const ptrs=new Map();let pd=0;
+const el=renderer.domElement;
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}});
+el.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pd&&orbit.enabled)orbit.r*=pd/d;pd=d;return}
+ if(walking){yaw-=dx*.005;pitch=Math.max(-1,Math.min(1,pitch-dy*.004))}else if(orbit.enabled){orbit.th-=dx*.006;orbit.ph-=dy*.006}});
+['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{ptrs.delete(e.pointerId);pd=0}));
+el.addEventListener('wheel',e=>{e.preventDefault();if(orbit.enabled)orbit.r*=Math.exp(e.deltaY*.0012)},{passive:false});
+const mats={
+sand:new THREE.MeshStandardMaterial({color:0xc5a477,roughness:1}),
+brick:new THREE.MeshStandardMaterial({color:0x9b6848,roughness:.92}),
+turq:new THREE.MeshStandardMaterial({color:0x087e9b,roughness:.5,metalness:.12}),
+blue:new THREE.MeshStandardMaterial({color:0x163e88,roughness:.5,metalness:.1}),
+gold:new THREE.MeshStandardMaterial({color:0xc9a24b,roughness:.45,metalness:.25}),
+cream:new THREE.MeshStandardMaterial({color:0xe8d4ad,roughness:.85}),
+dark:new THREE.MeshStandardMaterial({color:0x4b3428,roughness:1}),
+floor:new THREE.MeshStandardMaterial({color:0xbca17a,roughness:1}),
+green:new THREE.MeshStandardMaterial({color:0x537b45,roughness:1})
+};
+function box(w,h,d,mat,x,y,z, parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(rt,rb,h,mat,x,y,z,parent=scene,seg=16){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(r,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,12),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function archFront(x,z,width,height,depth,mat){ // architectural frame with rounded arch impression
+box(width, height*.64,depth,mat,x,height*.32,z);
+box(width*.18,height*.36,depth,mat,x-width*.41,height*.82,z);
+box(width*.18,height*.36,depth,mat,x+width*.41,height*.82,z);
+const arch=sphere(width*.5,mat,x,height*.64,z); arch.scale.set(1,.38,depth/(width)); // dome-like arch cap
+}
+const ground=box(260,1,260,mats.floor,0,-.55,0); ground.receiveShadow=true;
+// surrounding landscape, distant stylized low hills
+for(let i=0;i<18;i++){let hill=sphere(1,new THREE.MeshStandardMaterial({color:i%2?0x9eae8a:0xb4bda0,roughness:1}),Math.sin(i*2.3)*110,-3,Math.cos(i*1.7)*105);hill.scale.set(30+Math.random()*25,8+Math.random()*8,25+Math.random()*22)}
+// Palace footprint: courtyard ring, estimated recon
+const baseY=0, wallH=20, outer=58, inner=32;
+box(outer,2,outer,mats.sand,0,1,0);
+// side blocks and rear halls with inner courtyard open
+box(outer,wallH,13,mats.brick,0,wallH/2+2,-22.5);
+box(13,wallH,outer-13,mats.brick,-22.5,wallH/2+2,0);
+box(13,wallH,outer-13,mats.brick,22.5,wallH/2+2,0);
+box(outer,wallH,13,mats.brick,0,wallH/2+2,22.5);
+// carve visual courtyard by overlay floor and walls faces interior
+box(inner,1,inner,mats.cream,0,2,0);
+// ornate inner-facing arcade repeated columns and arches
+for(let side=0;side<4;side++){
+ for(let i=0;i<7;i++){
+  const t=-14+i*4.7; let x=side===0?t:side===1?t:side===2?-16:16;
+  let z=side===0?-16:side===1?16:side===2?t:t;
+  cylinder(.55,.8,9,mats.cream,x,6.5,z,scene,18);
+  cylinder(.95,.95,.5,mats.gold,x,2.25,z,scene,18);
+  cylinder(.75,.75,.45,mats.gold,x,11,z,scene,18);
+  // decorative capital blocks
+  box(1.7,.6,1.7,mats.turq,x,11.4,z);
+ }
+}
+// wall interior panel bands
+for(let side=0;side<4;side++){
+ for(let j=0;j<12;j++){
+  let x=side<2?-25+j*4.5:(side===2?-27:27);
+  let z=side===0?-16:side===1?16:(-25+j*4.5);
+  box(2.7,1.2,.22,j%2?mats.turq:mats.blue,x,14,z);
+  box(2.7,.35,.24,mats.gold,x,15,z);
+ }
+}
+// Main monumental entrance portal at front (south z positive)
+box(32,31,7,mats.brick,0,16,31);
+box(25,27,1.2,mats.sand,0,15.5,27.2);
+box(20,24,1.5,mats.turq,0,14,26.2);
+box(16,21,1.2,mats.blue,0,12.5,25.4);
+box(12,18,1.5,mats.cream,0,11,24.5);
+// portal opening
+box(8,14,2,mats.dark,0,9,23.7);
+const archGeom=new THREE.TorusGeometry(4.3,1.05,10,24,Math.PI);
+const archMesh=new THREE.Mesh(archGeom,mats.turq);archMesh.position.set(0,15,23.2);archMesh.rotation.z=Math.PI;archMesh.castShadow=true;scene.add(archMesh);
+// monumental side towers
+for(const x of [-14,14]){
+ box(5,33,8,mats.sand,x,16.5,30);
+ box(5.4,1,8.4,mats.gold,x,31,30);
+ box(4.5,1,7.5,mats.turq,x,28,30);
+ // stepped top and finial
+ for(let k=0;k<3;k++)box(5.5-k*.7,1,8.5-k*.7,mats.brick,x,33+k*.9,30);
+ sphere(.7,mats.gold,x,36,30);
+}
+// outer facade tile grid and geometric accents
+for(let row=0;row<12;row++)for(let col=0;col<18;col++){
+ const x=-15.3+col*1.8,y=3.5+row*2.15;
+ if(Math.abs(x)<5.2 && y<22)continue;
+ box(1.15,.72,.18,(row+col)%3===0?mats.gold:(row%2?mats.turq:mats.blue),x,y,26.15);
+}
+// roofline and crenellations
+for(let x=-27;x<=27;x+=3)box(1.5,1.7,2,mats.sand,x,23, -22.5);
+for(let z=-20;z<=20;z+=3){box(2,1.7,1.5,mats.sand,-22.5,23,z);box(2,1.7,1.5,mats.sand,22.5,23,z)}
+// courtyard fountain and planted beds
+cylinder(5,5,1,mats.turq,0,2.8,0,scene,32);cylinder(3.8,3.8,.6,mats.cream,0,3.6,0,scene,32);cylinder(.7,.9,2.5,mats.gold,0,4.8,0,scene,20);sphere(1.1,mats.turq,0,6.2,0);
+for(const [x,z] of [[-11,-11],[11,-11],[-11,11],[11,11]]){box(5,.35,5,mats.green,x,2.1,z);for(let i=0;i<4;i++){cylinder(.12,.25,2,mats.green,x+(i%2)*1.3-0.6,3,z+Math.floor(i/2)*1.3-.6);sphere(.7,mats.green,x+(i%2)*1.3-.6,4,z+Math.floor(i/2)*1.3-.6)}}
+// floor tile grid inside
+for(let x=-15;x<=15;x+=3)box(.08,.03,30,mats.gold,x,2.55,0);
+for(let z=-15;z<=15;z+=3)box(30,.03,.08,mats.gold,0,2.55,z);
+// decorative carpets/rooms behind side arcades, stylized
+for(const [x,z] of [[-22,-20],[22,-20],[-22,20],[22,20]]){box(8,.25,8,mats.blue,x,2.4,z);box(6,.28,6,mats.turq,x,2.55,z);box(4,.3,4,mats.gold,x,2.7,z);}
+// paths and steps before entry
+for(let i=0;i<5;i++)box(25-i*2,1,3,mats.cream,0,1+i*.65,38+i*2.7);
+// little environment trees
+for(let i=0;i<24;i++){const x=(Math.random()-.5)*120,z=(Math.random()-.5)*120;if(Math.abs(x)<38&&Math.abs(z)<42)continue;cylinder(.35,.55,4,mats.brick,x,1.5,z);sphere(3.2,mats.green,x,5,z)}
+
+/* --- ko'rinishlar --- */
+let walking=false, keys={};
+function setView(mode){walking=false;$('walk').classList.remove('active');orbit.enabled=true;
+ if(mode==='outside'){orbitFrom(new THREE.Vector3(48,28,58),new THREE.Vector3(0,12,0));$('status').textContent='Tashqi ko‘rinish'}
+ if(mode==='inside'){orbitFrom(new THREE.Vector3(0,9,13),new THREE.Vector3(0,8,-5));$('status').textContent='Ichki hovli'}
+ if(mode==='overview'){orbitFrom(new THREE.Vector3(0,85,65),new THREE.Vector3(0,8,0));$('status').textContent='Yuqoridan ko‘rish'}
+ document.querySelectorAll('#controls button').forEach(b=>{if(['outside','inside','overview'].includes(b.id))b.classList.toggle('active',b.id===mode)});}
+$('outside').onclick=()=>setView('outside');$('inside').onclick=()=>setView('inside');$('overview').onclick=()=>setView('overview');$('reset').onclick=()=>setView('outside');
+$('walk').onclick=()=>{walking=!walking;orbit.enabled=!walking;$('walk').classList.toggle('active',walking);$('status').textContent=walking?'Yurish rejimi':'Ko‘rish rejimi';if(walking){camera.position.set(0,4,43);yaw=Math.PI;pitch=0}else setView('outside')};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.querySelectorAll('#mobile button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+setView('outside');
+function animate(){requestAnimationFrame(animate);
+ if(walking){const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(-dir.z,0,dir.x).multiplyScalar(-1);const sp=.22;
+  if(keys.w||keys.arrowup)camera.position.addScaledVector(dir,sp);if(keys.s||keys.arrowdown)camera.position.addScaledVector(dir,-sp);if(keys.a||keys.arrowleft)camera.position.addScaledVector(right,-sp);if(keys.d||keys.arrowright)camera.position.addScaledVector(right,sp);
+  camera.position.y=4;camera.lookAt(camera.position.x+dir.x*10,4+Math.tan(pitch)*10,camera.position.z+dir.z*10);
+ }else orbitApply();
+ renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.__ready=true;
+</script></body></html>

@@ -70,6 +70,10 @@ output{font:22px Georgia,serif;color:var(--g);min-width:52px;text-align:right}
 .event p{margin:0}
 .foot{font-size:10px;line-height:1.5;color:#aab2bc;margin-top:10px}
 dialog{border:1px solid #526078;border-radius:16px;background:#0d1524;color:#f4efdf;padding:20px;max-width:400px;width:calc(100% - 24px)}
+#oqDlg{max-width:980px;width:calc(100% - 16px);height:min(88vh,740px);padding:44px 0 0;overflow:hidden;position:relative}#oqDlg:before{content:'🏛 Oqsaroy — Shahrisabz (3D)';position:absolute;left:14px;top:12px;color:#f6d995;font:700 14px Georgia,serif}
+#oqDlg iframe{width:100%;height:100%;border:0;display:block;background:#101724}
+#oqDlg .x{position:absolute;right:6px;top:4px;z-index:3;width:36px;height:36px;padding:0;font-size:22px;line-height:1}
+.hs.pal{background:radial-gradient(circle at 35% 30%,#f6e3b0,#b88a35);border-color:#fff3c4;font-size:15px}
 dialog::backdrop{background:#02060bd9}
 dialog h3{font:17px Georgia,serif;color:#f6d995;margin:6px 0 8px}
 dialog p{font-size:13px;color:#b8c6da;line-height:1.6;margin:0}
@@ -117,12 +121,14 @@ dialog a{color:#f0d078;font-size:12px}
   <div class="range"><span style="font-size:12px">Yilni tanlang</span><input id="slider" type="range" min="1336" max="1405" value="1390"><output id="out">1390</output></div>
   <div class="lower">
     <section class="panel profile"><img class="portrait" src="assets/temur-portrait.jpg" alt="Amir Temur"><div><h3>AMIR TEMUR (1336–1405)</h3><p>XIV asrning yirik sarkardasi va davlat arbobi. 1370-yilda Movarounnahrda hokimiyatni qo‘lga olib, Samarqandni davlat markaziga aylantirdi.</p><button id="more">Batafsil ma’lumot →</button></div></section>
-    <section class="panel"><h3>Janglar va muhim voqealar</h3><div class="events" id="events"></div></section>
+    <section class="panel"><h3>Janglar va muhim voqealar</h3><div class="events" id="events"></div>
+      <button id="oqBtn" style="margin-top:12px;width:100%;font-weight:700">🏛 Oqsaroy (Shahrisabz) — 3D rekonstruksiya</button></section>
   </div>
   <div class="foot">Eslatma: fon xaritasi badiiy tasvir. Hududlar va yurish yo‘nalishlari sxematik, aniq tarixiy GIS chegaralari emas. Tarixiy aniqlik uchun voqealar ishonchli manbalar bilan tekshirilishi lozim.</div>
 </main>
 </div>
 </div>
+<dialog id="oqDlg"><button class="x" id="oqX" aria-label="Yopish">×</button><iframe id="oqF" title="Oqsaroy 3D" allow="fullscreen"></iframe></dialog>
 <dialog id="dlg"><button class="x" id="dlgX">×</button><img id="dImg" alt="" hidden><div id="dYear" style="color:#e8bd5b;font-size:11px;font-weight:700"></div><h3 id="dTitle"></h3><p id="dText"></p><p id="dSum" style="color:#f0d078;font-size:12px;margin-top:6px"></p><p style="margin-top:8px"><a id="dSrc" href="#" target="_blank" rel="noopener">Manba ↗</a></p></dialog>
 <script>
 (()=>{
@@ -193,12 +199,18 @@ document.querySelectorAll('[data-y]').forEach(e=>e.onclick=()=>{stop();render(+e
 $('slider').oninput=e=>{stop();render(+e.target.value)};
 function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Animatsiya'}}
 $('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Ⅱ To‘xtatish';let y=+$('slider').value;if(y>=1405)y=1335;timer=setInterval(()=>{y=y>=1405?1336:y+1;render(y)},320)};
+/* --- Oqsaroy 3D --- */
+const KESH=[762,350];
+function openOq(){const f=$('oqF');if(!f.getAttribute('src'))f.src='oqsaroy-3d.html';$('oqDlg').showModal()}
+$('oqBtn').onclick=openOq;$('oqX').onclick=()=>$('oqDlg').close();
+$('oqDlg').addEventListener('click',e=>{if(e.target.id==='oqDlg')$('oqDlg').close()});
 /* --- ma'lumot --- */
 fetch('data/campaigns/timur.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  battles=d.battles;
  let h=`<button class="hs cap" style="left:${CAP[0]/14}%;top:${CAP[1]/7.88}%" title="Samarqand">★</button>`;
  battles.forEach(b=>{const p=SPOT[b.id];if(!p)return;h+=`<button class="hs" data-id="${b.id}" data-year="${b.year}" style="left:${p[0]/14}%;top:${p[1]/7.88}%" title="${b.title}">⚔<i class="yr">${b.year}</i></button>`});
- $('hot').innerHTML=h;$('hot').querySelectorAll('.hs[data-id]').forEach(b=>b.onclick=()=>open(b.dataset.id));
+ h+=`<button class="hs pal" id="oqHs" style="left:${KESH[0]/14}%;top:${KESH[1]/7.88}%" title="Oqsaroy — Shahrisabz (3D)">🏛</button>`;
+ $('hot').innerHTML=h;$('oqHs').onclick=openOq;$('hot').querySelectorAll('.hs[data-id]').forEach(b=>b.onclick=()=>open(b.dataset.id));
  $('battles').innerHTML=battles.map(b=>`<button class="yearbtn" data-id="${b.id}" data-by="${b.year}"><span class="by">${b.year}</span> ⚔ ${b.title}</button>`).join('');
  $('battles').querySelectorAll('.yearbtn').forEach(b=>b.onclick=()=>{const y=+b.dataset.by;if(y>cur)render(y);open(b.dataset.id)});
  render(cur);
